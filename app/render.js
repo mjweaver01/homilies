@@ -115,7 +115,7 @@ export function pages(homilies, { site, link, home }) {
     return `<header class="hero"><div class="in"><div class="say"><h1>${esc(site.title)}</h1>
 <p class="new"><span>Newest</span><a href="${link(newest)}">${esc(newest.main)}</a></p></div>
 <figure>${roseWindow(homilies, { href: link })}<figcaption>${homilies.length} homilies, a pane for each, in the color of its season</figcaption></figure></div></header>
-<main class="list">${groups.map((g) => `<section class="${g.season}"><header><h2>${names[g.season]}</h2><p>${span(g.items)}</p></header>
+<main class="list">${groups.map((g) => `<section class="${g.season}" data-key="${g.key}"><header><h2>${names[g.season]}</h2><p>${span(g.items)}</p></header>
   <ol>${g.items.map((h) => `<li><a href="${link(h)}">${heading(h)}<small><time datetime="${h.date}">${longDate(h.date).replace(/, \d+$/, '')}</time> · ${h.minutes} min</small></a></li>`).join('\n')}</ol></section>`).join('\n')}</main>`;
   }
 

@@ -46,6 +46,7 @@ ${path === undefined ? '<meta name="robots" content="noindex">' : `<meta propert
 <link rel="canonical" href="${site.url}${path}"><meta property="og:url" content="${site.url}${path}">`}
 <meta name="theme-color" content="#241737"><link rel="icon" href="${icon}">
 <link rel="preload" href="${up}fonts/alegreya-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${up}fonts/im-fell-french-canon-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${up}style.css"><script type="module" src="${up}app/live.js"></script></head>
 <body>${inside}</body></html>
 `;
@@ -82,10 +83,12 @@ if (single) {
 
   // GitHub Pages shows this for any address it doesn't have, at any depth, so its links start at the root.
   writeFileSync(join(dist, '404.html'), shell({ title: 'Page not found', about: 'This page is not here.', up: root,
-    inside: `<div class="page lost"><header class="top"><div class="in"><h1><span class="t">This page is not here</span></h1><p class="when"><a href="${root}">See all the homilies</a></p></div></header></div>` }));
+    inside: `<div class="page lost"><header class="top"><div class="in"><h1><span class="t">This page is not here</span></h1><p class="when"><a href="${root}">See all the homilies</a></p></div></header>
+<script>/* maybe a homily newer than this build: live.js goes to look */{const t=document.querySelector('.t'),sorry=t.textContent;if(/^\\d{4}\\/[^/]+\\/?$/.test(location.pathname.slice(${root.length}))){t.dataset.sorry=sorry;t.textContent='Looking for this homily';setTimeout(()=>{if(t.isConnected)t.textContent=sorry},15e3)}}</script></div>` }));
 
-  // What was built, so that a page can tell what has changed in digi-twin since.
+  // What was built, so that a page can tell what has changed in digi-twin since, and the hourly run
+  // can tell whether there is anything to publish.
   const list = homilies.map(({ body, about: _, slug, ...h }) => h);
-  writeFileSync(join(dist, 'homilies.json'), JSON.stringify({ site, drafts, homilies: list }));
+  writeFileSync(join(dist, 'homilies.json'), JSON.stringify({ site, code: process.env.GITHUB_SHA, drafts, homilies: list }));
   console.log(`Built ${homilies.length} homilies from ${folder}`);
 }
