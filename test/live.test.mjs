@@ -47,21 +47,28 @@ const github = (files, calls) => async (url) => {
 };
 const { start } = await import(join(before.dist, 'app/live.js'));
 
-async function open(path, files) {
+async function open(path, files, { lively } = {}) {
   const file = join(before.dist, path, 'index.html'), here = existsSync(file);
-  const dom = new JSDOM(readFileSync(here ? file : join(before.dist, '404.html'), 'utf8'), { url: base + path });
-  const { document } = dom.window, was = document.body.innerHTML, calls = [];
+  const dom = new JSDOM(readFileSync(here ? file : join(before.dist, '404.html'), 'utf8'), { url: base + path, pretendToBeVisual: lively });
+  if (lively) { // jsdom has no animations of its own: each one is over at once
+    const { window } = dom, over = () => ({ finished: Promise.resolve({ cancel() {} }) });
+    window.matchMedia = () => ({ matches: false });
+    Object.defineProperty(window.document, 'hidden', { value: false });
+    Object.assign(window.Element.prototype, { animate: over, getAnimations: () => [over()] });
+    globalThis.requestAnimationFrame = window.requestAnimationFrame;
+  }
+  const { document } = dom.window, was = document.body.innerHTML, first = [...document.querySelectorAll('.glass>*, li, p')], calls = [];
   for (const el of document.querySelectorAll('link[rel=stylesheet],script[src]')) { // styles and code load at every depth
     const u = new URL(el.getAttribute('href') || el.getAttribute('src'), base + path).href;
     assert.ok(u.startsWith(base) && existsSync(join(before.dist, u.slice(base.length))), u);
   }
   const kept = {};
   await start({ document, address: base + path, base, fetch: github(files, calls), store: { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } } });
-  return { document, was, now: document.body.innerHTML, calls };
+  return { document, first, was, now: document.body.innerHTML, calls };
 }
 const norm = (doc, path) => { // links written out in full, so that both ways of writing them compare equal
   for (const a of doc.querySelectorAll('[href]')) a.setAttribute('href', new URL(a.getAttribute('href'), base + path).href);
-  return doc.body.innerHTML.trim();
+  return doc.body.innerHTML.replace(/<!--.*?-->/g, '').replace(/>\s+</g, '><').trim(); // the spaces between lines of code don't show
 };
 const nextBuild = (path) => norm(new JSDOM(readFileSync(join(after.dist, path, 'index.html'), 'utf8')).window.document, path);
 const paths = (dist) => ['', ...readdirSync(dist).filter((y) => /^\d{4}$/.test(y)).flatMap((y) => readdirSync(join(dist, y)).map((s) => `${y}/${s}/`))];
@@ -75,14 +82,21 @@ for (const p of paths(before.dist)) {
 // digi-twin out of reach: every page stays as built.
 for (const p of paths(before.dist)) { const { was, now } = await open(p, null); assert.equal(now, was, p); }
 
+const last = `2026/${JSON.parse(readFileSync(join(before.dist, 'homilies.json'), 'utf8')).homilies.at(-1).stem.slice(11)}/`;
 // digi-twin changed: the page now shows what the next build would have made.
 const show = async (p) => norm((await open(p, after.files)).document, p);
-for (const p of ['', '2027/the-lamp/', '2026/good-friday/', '2026/where-every-line-crosses/']) {
+for (const p of ['', '2027/the-lamp/', '2026/good-friday/', last]) {
   const [got, want] = [await show(p), nextBuild(p)];
-  if (p === '2026/where-every-line-crosses/') { // only the neighbours change; the small window waits for the next build
+  if (p === last) { // only the neighbours change; the small window waits for the next build
     assert.equal(got.match(/<nav class="steps"[\s\S]*/)[0], want.match(/<nav class="steps"[\s\S]*/)[0]);
     assert.match(got, /The Lamp/);
   } else assert.equal(got, want, p);
+}
+// The same with the motion on: it ends as the next build, and what was there is still the same element.
+for (const p of ['', '2026/good-friday/']) {
+  const { document, first } = await open(p, after.files, { lively: true }), kept = first.filter((el) => el.isConnected).length;
+  assert.ok(kept >= first.length - 6, `${kept} of ${first.length} kept on ${p}`);
+  assert.equal(norm(document, p), nextBuild(p), p);
 }
 assert.doesNotMatch(await show(''), /Not Yet|Every Babylon|In No Wise/);
 for (const p of ['2026/truly-saved/', '2026/the-beast-of-revelation/', '2027/not-yet/', '2026/never-was/', 'nothing/']) {

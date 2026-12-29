@@ -1,18 +1,19 @@
 // Keeps an open page in step with digi-twin. It asks GitHub what is in the Homilies folder now; if
-// anything is newer than this build, it reads that file and shows it, at the address the next build
-// will give it. If GitHub can't be reached, the page stays as it was built.
+// anything is newer than this build, it reads that file and join.js brings it into the page, at the
+// address the next build will give it. If GitHub can't be reached, the page stays as it was built.
 const root = new URL('../', import.meta.url).href;
 
-async function newest({ repo, branch, folder }, { fetch, store }) { // file name → git's id for its contents
-  const key = 'homilies-now';
+async function newest({ site, homilies }, { fetch, store }) { // file name → git's id for its contents
+  const { repo, branch, folder } = site.source, key = 'homilies-now';
+  const build = homilies.map((h) => h.sha).join(); // an answer from before this build may be older than it
   try {
     const kept = JSON.parse(store.getItem(key));
-    if (Date.now() - kept.at < 3e5) return kept.files;
+    if (kept.build === build && Date.now() - kept.at < 3e5) return kept.files;
   } catch { /* nothing kept */ }
   const reply = await fetch(`https://api.github.com/repos/${repo}/contents/${folder}?ref=${branch}`);
   if (!reply.ok) throw new Error(`GitHub answered ${reply.status}`);
   const files = Object.fromEntries((await reply.json()).filter((f) => f.type === 'file').map((f) => [f.name, f.sha]));
-  try { store.setItem(key, JSON.stringify({ at: Date.now(), files })); } catch { /* private window */ }
+  try { store.setItem(key, JSON.stringify({ at: Date.now(), build, files })); } catch { /* private window */ }
   return files;
 }
 
@@ -20,11 +21,11 @@ export async function start({ document, address, base = root, fetch, store }) {
   const path = decodeURI(address).slice(decodeURI(base).length).replace(/index\.html$/, '').replace(/\/?$/, '/').replace(/^\/$/, '');
   const lost = document.querySelector('.lost');
   if (lost && !/^\d{4}\/[^/]+\/$/.test(path)) return;
-  const title = lost?.querySelector('.t'), sorry = title?.textContent;
+  const title = lost?.querySelector('.t'), sorry = title?.dataset.sorry || title?.textContent;
   if (lost) title.textContent = 'Looking for this homily';
   try {
     const built = await (await fetch(`${base}homilies.json`, { cache: 'no-cache' })).json();
-    const { site } = built, now = await newest(site.source, { fetch, store });
+    const { site } = built, now = await newest(built, { fetch, store });
     const { NAME, arrange, pages, parse } = await import('./render.js');
 
     const have = new Map(built.homilies.map((h) => [h.stem, h]));
@@ -43,13 +44,16 @@ export async function start({ document, address, base = root, fetch, store }) {
       changed = true;
       return read(stem).catch(() => have.get(stem)); // unreadable just now: keep the built one, if any
     }));
-    if (!changed && !lost) return;
+    const panes = document.querySelectorAll('.glass>*').length; // fewer than were built: the browser kept an older page
+    if (!changed && !lost && (path || panes === have.size)) return;
 
     const homilies = arrange(list.filter((h) => h?.date)); // a draft has no date
     if (!homilies.length) return;
     const view = pages(homilies, { site, link: (h) => `${base}${h.slug}/`, home: base });
+    const { arrive, joinList, joinSteps, joinWords } = await import('./join.js');
     if (!path) {
-      document.body.innerHTML = view.listPage();
+      const known = new Map([...arrange(built.homilies), ...homilies].map((h) => [`${base}${h.slug}/`, h]));
+      await joinList(document, { html: view.listPage(), now: homilies, known, base });
       return;
     }
     const here = homilies.find((h) => `${h.slug}/` === path);
@@ -59,11 +63,11 @@ export async function start({ document, address, base = root, fetch, store }) {
       return;
     }
     if (page.dataset.stem === here.stem && !here.body) { // these words are current; only its neighbours may be new
-      page.querySelector('.steps').outerHTML = view.steps(here);
+      joinSteps(document, { html: view.steps(here), address });
       return;
     }
     const full = here.body ? here : Object.assign(here, { body: (await read(here.stem)).body });
-    page.outerHTML = view.homilyPage(full);
+    (lost ? arrive : joinWords)(document, { html: view.homilyPage(full), address });
     document.title = full.title;
   } catch (e) {
     console.info('Showing the homilies as last built.', e.message);

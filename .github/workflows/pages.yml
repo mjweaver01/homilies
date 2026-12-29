@@ -1,10 +1,13 @@
 name: Deploy to GitHub Pages
 
-# A new homily needs no run of this: the pages read digi-twin when they are opened.
-# Each run builds everything in digi-twin into the site.
+# Each run builds everything in digi-twin into the site. The hourly one publishes only if that differs from
+# what is online. GitHub stops the hourly runs after 60 days without a commit here; new homilies still show
+# then, because the pages also read digi-twin when they are opened.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.compare.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -28,12 +33,19 @@ jobs:
           sparse-checkout: Homilies
       - run: node build.mjs
       - run: node check.mjs --warn
-      - uses: actions/upload-pages-artifact@v5
+      - id: compare # homilies.json names the code and every homily's version
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = schedule ] && curl -fsS --max-time 20 https://mjweaver01.github.io/homilies/homilies.json | cmp -s - dist/homilies.json
+          then echo publish=false; else echo publish=true; fi >> "$GITHUB_OUTPUT"
+      - if: steps.compare.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: ${{ !github.event.repository.private }} # Pages needs the repo to be public
+    if: ${{ needs.build.outputs.publish == 'true' && !github.event.repository.private }} # Pages needs the repo to be public
     needs: build
     runs-on: ubuntu-latest
     environment:

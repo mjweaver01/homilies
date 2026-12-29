@@ -46,6 +46,17 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .rose .lead{fill:none}
 .rose a{cursor:pointer}
 .rose a:hover{filter:brightness(1.25)}
+/* The light comes from the cross and reaches the panes in the order the homilies were written.
+   The glass is only dim before its turn, never missing, and every pane can be pressed from the start. */
+.gleam{opacity:0;stroke:none}
+.glass>*{--turn:var(--wait,calc(.1s + var(--i)*1s))}
+.glass>*{animation:kindle .7s cubic-bezier(.3,.6,.3,1) var(--turn) backwards}
+.gleam{animation:gleam .8s ease-out var(--turn) backwards}
+.heart,.beads{animation:kindle .9s ease-out backwards}
+.light{animation:dawn 1.5s ease-out backwards}
+@keyframes kindle{from{opacity:.2}}
+@keyframes gleam{35%{opacity:.5}}
+@keyframes dawn{from{opacity:0}}
 .list{max-width:76rem;margin:auto;padding:0 1.25rem 4rem}
 .list section{padding-top:2.75rem}
 .list header{border-bottom:2px solid var(--c);padding-bottom:.5rem}
@@ -131,5 +142,5 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .list ol{display:grid;grid-template-columns:1fr 1fr;column-gap:3rem;border-top:2px solid var(--line)}
   .list li,.list li:last-child{border-bottom:1px solid var(--line)}
 }
-@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}}
-@media print{.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose *{animation:none}}
+@media print{.rose *{animation:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}}
