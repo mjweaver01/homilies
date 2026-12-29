@@ -1,0 +1,44 @@
+name: Deploy to GitHub Pages
+
+# A new homily needs no run of this: the pages read digi-twin when they are opened.
+# Each run builds everything in digi-twin into the site.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: mjweaver01/digi-twin
+          path: digi-twin
+          sparse-checkout: Homilies
+      - run: node build.mjs
+      - run: node check.mjs --warn
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: ${{ !github.event.repository.private }} # Pages needs the repo to be public
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

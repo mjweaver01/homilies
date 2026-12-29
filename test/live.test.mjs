@@ -1,0 +1,98 @@
+// The pages as a browser would see them under /homilies/, with digi-twin changed after the build.
+// Needs jsdom: npm install --no-save jsdom, then node test/live.test.mjs
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { JSDOM } from 'jsdom';
+import { homiliesFolder } from '../folder.mjs';
+
+const base = 'https://mjweaver01.github.io/homilies/';
+const work = mkdtempSync(join(tmpdir(), 'homilies-'));
+const make = (name, change) => { // a copy of the homilies, and the site built from it
+  const files = join(work, name), dist = join(work, `${name}-dist`);
+  cpSync(homiliesFolder(), files, { recursive: true });
+  change?.(files);
+  execFileSync('node', ['build.mjs'], { env: { ...process.env, HOMILIES_DIR: files } });
+  cpSync('dist', dist, { recursive: true });
+  return { files, dist };
+};
+const draft = '---\ntype: homily\nstatus: draft\n---\n\n# Not Yet: A Draft\n\nHidden words.\n';
+const fresh = '---\ntype: homily\nstatus: current\n---\n\n# The Lamp: A Test for Lent\n\n*"Thy word is a lamp unto my feet"* (Psalm 119:105)\n\nNew words & old < ones. See [[2026-04-03-good-friday]].\n\n## A Part\n\n- one\n- two\n\n---\n\n**Scripture & Sources:** Psalm 119:105.\n';
+
+const before = make('before');
+const after = make('after', (f) => {
+  writeFileSync(join(f, '2027-02-14-the-lamp.md'), fresh);
+  writeFileSync(join(f, '2027-02-20-not-yet.md'), draft);
+  const g = join(f, '2026-04-03-good-friday.md');
+  writeFileSync(g, readFileSync(g, 'utf8').replace('## Stay at the Cross', '## Stay at the Cross Tonight'));
+  rmSync(join(f, '2026-01-04-truly-saved.md'));
+  const w = join(f, '2026-06-20-the-beast-of-revelation.md');
+  writeFileSync(w, readFileSync(w, 'utf8').replace('status: current', 'status: draft'));
+});
+
+const sha = (b) => createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
+const github = (files, calls) => async (url) => {
+  calls.push(url);
+  const reply = (ok, text) => ({ ok, status: ok ? 200 : 404, text: async () => text, json: async () => JSON.parse(text) });
+  if (url.startsWith(base)) return reply(true, readFileSync(join(before.dist, url.slice(base.length)), 'utf8'));
+  if (!files) throw new TypeError('Failed to fetch');
+  if (url.startsWith('https://api.github.com/')) {
+    return reply(true, JSON.stringify(readdirSync(files).map((name) => ({ name, type: 'file', sha: sha(readFileSync(join(files, name))) }))));
+  }
+  const p = join(files, decodeURIComponent(url.split('/').pop()));
+  return existsSync(p) ? reply(true, readFileSync(p, 'utf8')) : reply(false, '');
+};
+const { start } = await import(join(before.dist, 'app/live.js'));
+
+async function open(path, files) {
+  const file = join(before.dist, path, 'index.html'), here = existsSync(file);
+  const dom = new JSDOM(readFileSync(here ? file : join(before.dist, '404.html'), 'utf8'), { url: base + path });
+  const { document } = dom.window, was = document.body.innerHTML, calls = [];
+  for (const el of document.querySelectorAll('link[rel=stylesheet],script[src]')) { // styles and code load at every depth
+    const u = new URL(el.getAttribute('href') || el.getAttribute('src'), base + path).href;
+    assert.ok(u.startsWith(base) && existsSync(join(before.dist, u.slice(base.length))), u);
+  }
+  const kept = {};
+  await start({ document, address: base + path, base, fetch: github(files, calls), store: { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } } });
+  return { document, was, now: document.body.innerHTML, calls };
+}
+const norm = (doc, path) => { // links written out in full, so that both ways of writing them compare equal
+  for (const a of doc.querySelectorAll('[href]')) a.setAttribute('href', new URL(a.getAttribute('href'), base + path).href);
+  return doc.body.innerHTML.trim();
+};
+const nextBuild = (path) => norm(new JSDOM(readFileSync(join(after.dist, path, 'index.html'), 'utf8')).window.document, path);
+const paths = (dist) => ['', ...readdirSync(dist).filter((y) => /^\d{4}$/.test(y)).flatMap((y) => readdirSync(join(dist, y)).map((s) => `${y}/${s}/`))];
+
+// Nothing new: no page is touched, and only two small files are read.
+for (const p of paths(before.dist)) {
+  const { was, now, calls } = await open(p, before.files);
+  assert.equal(now, was, p);
+  assert.equal(calls.length, 2);
+}
+// digi-twin out of reach: every page stays as built.
+for (const p of paths(before.dist)) { const { was, now } = await open(p, null); assert.equal(now, was, p); }
+
+// digi-twin changed: the page now shows what the next build would have made.
+const show = async (p) => norm((await open(p, after.files)).document, p);
+for (const p of ['', '2027/the-lamp/', '2026/good-friday/', '2026/where-every-line-crosses/']) {
+  const [got, want] = [await show(p), nextBuild(p)];
+  if (p === '2026/where-every-line-crosses/') { // only the neighbours change; the small window waits for the next build
+    assert.equal(got.match(/<nav class="steps"[\s\S]*/)[0], want.match(/<nav class="steps"[\s\S]*/)[0]);
+    assert.match(got, /The Lamp/);
+  } else assert.equal(got, want, p);
+}
+assert.doesNotMatch(await show(''), /Not Yet|Every Babylon|In No Wise/);
+for (const p of ['2026/truly-saved/', '2026/the-beast-of-revelation/', '2027/not-yet/', '2026/never-was/', 'nothing/']) {
+  const { document } = await open(p, after.files);
+  assert.equal(document.querySelector('h1').textContent, 'This page is not here', p);
+  assert.equal(new URL(document.querySelector('.lost a').getAttribute('href'), base + p).href, base);
+}
+assert.equal((await open('2027/the-lamp/', null)).document.querySelector('h1').textContent, 'This page is not here');
+assert.equal((await open('2027/the-lamp/', after.files)).document.title, 'The Lamp: A Test for Lent');
+
+rmSync(work, { recursive: true });
+execFileSync('node', ['build.mjs']);
+console.log(`All good: ${paths('dist').length} pages under /homilies/`);
