@@ -11,11 +11,11 @@ import { homiliesFolder } from '../folder.mjs';
 
 const base = 'https://mjweaver01.github.io/homilies/';
 const work = mkdtempSync(join(tmpdir(), 'homilies-'));
-const make = (name, change) => { // a copy of the homilies, and the site built from it
+const make = (name, change, online = '') => { // a copy of the homilies, and the site built from it, after the one that is online
   const files = join(work, name), dist = join(work, `${name}-dist`);
   cpSync(homiliesFolder(), files, { recursive: true });
   change?.(files);
-  execFileSync('node', ['build.mjs'], { env: { ...process.env, HOMILIES_DIR: files } });
+  execFileSync('node', ['build.mjs'], { env: { ...process.env, HOMILIES_DIR: files, PUBLISHED: online } });
   cpSync('dist', dist, { recursive: true });
   return { files, dist };
 };
@@ -31,7 +31,7 @@ const after = make('after', (f) => {
   rmSync(join(f, '2026-01-04-truly-saved.md'));
   const w = join(f, '2026-06-20-the-beast-of-revelation.md');
   writeFileSync(w, readFileSync(w, 'utf8').replace('status: current', 'status: draft'));
-});
+}, join(before.dist, 'homilies.json'));
 
 const sha = (b) => createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
 const github = (files, calls) => async (url) => {
@@ -73,6 +73,17 @@ const norm = (doc, path) => { // links written out in full, so that both ways of
 const nextBuild = (path) => norm(new JSDOM(readFileSync(join(after.dist, path, 'index.html'), 'utf8')).window.document, path);
 const paths = (dist) => ['', ...readdirSync(dist).filter((y) => /^\d{4}$/.test(y)).flatMap((y) => readdirSync(join(dist, y)).map((s) => `${y}/${s}/`))];
 
+// Every homily of a season has a pattern of its own, and keeps it when others are written, before it or after it.
+{
+  const { arrange } = await import(join(before.dist, 'app/render.js')), { season } = await import(join(before.dist, 'app/season.js'));
+  const today = JSON.parse(readFileSync(join(before.dist, 'homilies.json'), 'utf8')).homilies, looks = (h) => `${h.season} ${h.pattern}`;
+  assert.equal(new Set(today.map(looks)).size, today.length);
+  const more = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2025, 10, 1 + i * 11)).toISOString().slice(0, 10)).map((date, i) => ({ stem: `${date}-more-${i}`, date, season: season(date) }));
+  const then = arrange([...more, ...today]);
+  assert.equal(new Set(then.map(looks)).size, then.length);
+  for (const h of today) assert.equal(then.find((t) => t.stem === h.stem).pattern, h.pattern, h.stem);
+}
+
 // Nothing new: no page is touched, and only two small files are read.
 for (const p of paths(before.dist)) {
   const { was, now, calls } = await open(p, before.files);
@@ -113,7 +124,7 @@ for (const p of ['', '2026/good-friday/']) {
     assert.equal(tip.querySelector('b').textContent + (row.querySelector('.s') ? ': ' : ''), row.querySelector('.t').textContent);
     over(row);
     assert.deepEqual([...document.querySelectorAll('.lit')], [pane]);
-    const looks = (el) => [...el.children].map((p) => p.localName + (p.getAttribute('fill') || p.getAttribute('class'))).slice(0, 4).join();
+    const looks = (el) => [...el.children].map((p) => p.localName + (p.getAttribute('fill') || p.getAttribute('class')) + (p.getAttribute('d') || '').replace(/[^A-Z]/g, '')).slice(0, 4).join();
     assert.equal(looks(row.querySelector('.glass-icon g')), looks(pane)); // the same glass in both places
   }
 }

@@ -34,7 +34,7 @@ export async function start({ document, address, base = root, fetch, store }) {
       const { repo, branch, folder } = site.source;
       const reply = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/${folder}/${encodeURIComponent(stem)}.md`);
       if (!reply.ok) throw new Error(`GitHub answered ${reply.status}`);
-      return { ...parse(stem, await reply.text()), stem };
+      return { ...parse(stem, await reply.text()), stem, pattern: have.get(stem)?.pattern }; // changed words keep their glass
     };
     let changed = have.size !== names.filter((n) => have.has(n)).length;
     const list = await Promise.all(names.map(async (stem) => {
