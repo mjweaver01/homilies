@@ -1,10 +1,10 @@
 // The rose window: one pane for each homily, every line of lead leading back to the cross.
+import { motif } from './patterns.js';
 import { glass } from './season.js';
 
 const f = (n) => n.toFixed(1).replace(/\.0$/, '');
 const f2 = (n) => String(Math.round(n * 100) / 100);
 const at = (r, a) => `${f(r * Math.sin(a))} ${f(-r * Math.cos(a))}`;
-const seed = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 
 function rings(n) {
   const k = n <= 9 ? 1 : n <= 34 ? 2 : n <= 75 ? 3 : 4;
@@ -62,20 +62,19 @@ export function plan(now, was = now, e = 1) {
 
 // The pieces of glass in one pane, always the same number for the same homily. The last is the gleam as it lights.
 export function pieces({ h, r0, r1, a, w, depth }) {
-  const [deep, mid, pale] = glass[h.season], v = seed(h.stem), flip = v % 2;
+  const [deep, mid, pale] = glass[h.season], { d: lines, lead, flip, dark } = motif(h.pattern);
   const open = depth > 14 && w * 0.33 * (r0 + 5) > 2.4; // too narrow for glass: only lead
   const rm = r0 + (r1 - r0) * 0.55, half = Math.min(w * rm * 0.3, depth * 0.24);
   const [cx, cy] = at(rm, a).split(' ');
-  const shape = (d, rest) => ({ d: open ? d : '', ...rest }), round = (r, fill) => ({ cx, cy, r: open ? f(r) : '0', fill });
+  const shape = (d, rest) => ({ d: open ? d : '', ...rest }), turn = [Math.sin(a), Math.cos(a)];
+  const drawn = lines.replace(/A([\d.]+) [\d.]+/g, (_, r) => `A${f(r * half)} ${f(r * half)}`)
+    .replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${f((rm + y * half) * turn[0] + x * half * turn[1])} ${f(-(rm + y * half) * turn[1] + x * half * turn[0])}`);
   const whole = open ? pane(r0, r1, a, w, 1.8) : '';
   return [
     shape(whole, { fill: flip ? deep : mid }),
     shape(open ? pane(r0 + 5, r1 - depth * 0.13, a, w * 0.66, 1.8) : '', { fill: flip ? mid : deep }),
-    round(half, pale),
-    v % 3 === 0 ? round(half * 0.5, mid)
-      : v % 3 === 1
-        ? shape(`M${at(rm - half, a)}L${at(rm + half, a)}M${at(rm, a - half / rm)}L${at(rm, a + half / rm)}`, { class: 'lead' })
-        : shape(`M${at(rm - half * 0.8, a)}L${at(rm, a + (half * 0.6) / rm)}L${at(rm + half * 0.8, a)}L${at(rm, a - (half * 0.6) / rm)}Z`, { fill: deep }),
+    { cx, cy, r: open ? f(half) : '0', fill: dark ? deep : pale },
+    shape(drawn, lead ? { class: 'lead', ...(dark && { stroke: pale }) } : { fill: dark ? pale : deep }),
     shape(whole, { class: 'gleam', fill: pale }),
   ];
 }

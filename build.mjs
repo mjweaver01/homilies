@@ -1,5 +1,6 @@
 // Builds the reading site from the homilies in digi-twin. Nothing here names a homily.
 //   node build.mjs                 → dist/
+//   PUBLISHED=homilies.json node build.mjs → the same, with each homily's glass as in that file
 //   node build.mjs --single a.html → one file holding every page, for a private preview
 // HOMILIES_DIR says where the markdown files are; without it, a digi-twin folder here or beside this one.
 import { createHash } from 'node:crypto';
@@ -14,12 +15,17 @@ const site = JSON.parse(readFileSync(join(here, 'site.json'), 'utf8'));
 const folder = homiliesFolder();
 const single = process.argv.includes('--single') && process.argv[process.argv.indexOf('--single') + 1];
 
+// The patterns homilies already have online, so that one written in between never changes them.
+let published = [];
+try { published = JSON.parse(readFileSync(process.env.PUBLISHED, 'utf8')).homilies; } catch { /* none: each is given anew */ }
+const kept = new Map(published.map((h) => [h.stem, h.pattern]));
+
 const drafts = {}, found = [];
 for (const file of readdirSync(folder).filter((n) => NAME.test(n))) {
   const bytes = readFileSync(join(folder, file)), stem = file.slice(0, -3);
   const sha = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'); // git's own name for this version
   const h = parse(stem, bytes.toString('utf8'));
-  if (h) found.push({ ...h, sha });
+  if (h) found.push({ ...h, sha, pattern: kept.get(stem) });
   else drafts[stem] = sha;
 }
 const homilies = arrange(found);

@@ -1,6 +1,7 @@
 // Turns the homilies into pages. The build uses it for every file, and the browser uses the same
 // code for a homily that reached digi-twin after the site was last built.
 import { Marked } from './marked.js';
+import { dress } from './patterns.js';
 import { season, names } from './season.js';
 import { icon, roseWindow } from './window.js';
 
@@ -35,10 +36,10 @@ export function parse(stem, text) {
   };
 }
 
-// Oldest first, each with its address. Two with one name in one year: the later one keeps its whole date.
+// Oldest first, each with its pattern and its address. Two with one name in one year: the later one keeps its whole date.
 export function arrange(list) {
   const taken = new Set();
-  return [...list].sort((a, b) => (a.stem < b.stem ? -1 : 1)).map((h) => {
+  return dress([...list].sort((a, b) => (a.stem < b.stem ? -1 : 1))).map((h) => {
     let slug = `${h.date.slice(0, 4)}/${h.stem.slice(11) || h.stem}`;
     if (taken.has(slug)) slug = `${h.date.slice(0, 4)}/${h.stem.slice(5)}`;
     taken.add(slug);

@@ -31,7 +31,10 @@ jobs:
           repository: mjweaver01/digi-twin
           path: digi-twin
           sparse-checkout: Homilies
+      - run: curl -fsS --retry 5 --retry-all-errors --max-time 20 -o published.json https://mjweaver01.github.io/homilies/homilies.json || echo "::warning::Could not read which glass each homily has online"
       - run: node build.mjs
+        env:
+          PUBLISHED: published.json
       - run: node check.mjs --warn
       - id: compare # homilies.json names the code and every homily's version
         env:
