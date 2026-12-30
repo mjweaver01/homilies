@@ -77,5 +77,6 @@ export async function start({ document, address, base = root, fetch, store }) {
 }
 
 if (typeof window !== 'undefined' && typeof process === 'undefined') {
+  import('./label.js').then(({ label }) => label(document));
   start({ document, address: location.origin + location.pathname, fetch: (...a) => fetch(...a), store: { getItem: (k) => sessionStorage.getItem(k), setItem: (k, v) => sessionStorage.setItem(k, v) } });
 }

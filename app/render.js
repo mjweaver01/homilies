@@ -2,7 +2,7 @@
 // code for a homily that reached digi-twin after the site was last built.
 import { Marked } from './marked.js';
 import { season, names } from './season.js';
-import { roseWindow } from './window.js';
+import { icon, roseWindow } from './window.js';
 
 export const NAME = /^\d{4}-\d{2}-\d{2}.*\.md$/;
 export const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -116,7 +116,7 @@ export function pages(homilies, { site, link, home }) {
 <p class="new"><span>Newest</span><a href="${link(newest)}">${esc(newest.main)}</a></p></div>
 <figure>${roseWindow(homilies, { href: link })}<figcaption>${homilies.length} homilies, a pane for each, in the color of its season</figcaption></figure></div></header>
 <main class="list">${groups.map((g) => `<section class="${g.season}" data-key="${g.key}"><header><h2>${names[g.season]}</h2><p>${span(g.items)}</p></header>
-  <ol>${g.items.map((h) => `<li><a href="${link(h)}">${heading(h)}<small><time datetime="${h.date}">${longDate(h.date).replace(/, \d+$/, '')}</time> · ${h.minutes} min</small></a></li>`).join('\n')}</ol></section>`).join('\n')}</main>`;
+  <ol>${g.items.map((h) => `<li><a href="${link(h)}">${icon(h)}${heading(h)}<small><time datetime="${h.date}">${longDate(h.date).replace(/, \d+$/, '')}</time> · ${h.minutes} min</small></a></li>`).join('\n')}</ol></section>`).join('\n')}</main>`;
   }
 
   function steps(h) {
@@ -130,7 +130,7 @@ export function pages(homilies, { site, link, home }) {
     const more = site.companions?.[h.stem];
     return `<div class="page ${h.season}" data-stem="${h.stem}"><div class="bar" aria-hidden="true"></div><header class="top"><div class="in"><a class="back" href="${home}">${roseWindow(homilies, { only: h.stem })}<span>All homilies</span></a>
 <!--words--><h1>${heading(h)}</h1><!--/words-->
-<p class="when">${names[h.season]} · <time datetime="${h.date}">${longDate(h.date)}</time> · ${h.minutes} min</p></div></header>
+<p class="when">${icon(h)}${names[h.season]} · <time datetime="${h.date}">${longDate(h.date)}</time> · ${h.minutes} min</p></div></header>
 <main><article><!--words-->${epigraph}${body}<!--/words--></article>
 ${more ? `<p class="more"><a href="${esc(more.url)}">${esc(more.text)}</a></p>` : ''}
 ${source ? `<footer class="notes"><!--words-->${source}<!--/words--></footer>` : ''}</main>

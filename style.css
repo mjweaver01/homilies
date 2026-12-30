@@ -40,12 +40,20 @@ small,figcaption,.when,.back,.new span{font-family:var(--small);font-weight:500;
 .new{padding-top:.75rem;font:400 1.5rem/1.2 var(--head)}
 .new span{display:block;color:var(--dim)}
 .new a{text-decoration-thickness:1px;text-underline-offset:.2em}
-figure{margin:0;width:100%;max-width:26rem}
+figure{position:relative;margin:0;width:100%;max-width:26rem}
 figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance}
 .rose{display:block;width:100%;height:auto}
 .rose .lead{fill:none}
 .rose a{cursor:pointer}
-.rose a:hover{filter:brightness(1.25)}
+.rose a:hover,.rose a.lit{filter:brightness(1.25)}
+.rose .gleam{transition:opacity .2s}
+.rose a:hover .gleam,.rose a.lit .gleam{opacity:.25}
+.beads{pointer-events:none}
+/* the name of the homily whose pane is pointed at */
+.label{position:absolute;z-index:2;left:0;top:0;width:max-content;max-width:13.5rem;padding:.55rem .9rem .6rem;border-radius:.5rem;background:var(--glow);color:#221a2e;box-shadow:0 .25rem 1.25rem #0009;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s .05s}
+.label.on{opacity:1}
+.label b{display:block;font:400 1.25rem/1.15 var(--head);text-wrap:balance}
+.label small{display:block;padding-top:.2rem;color:#655a75}
 /* The light comes from the cross and reaches the panes in the order the homilies were written.
    The glass is only dim before its turn, never missing, and every pane can be pressed from the start. */
 .gleam{opacity:0;stroke:none}
@@ -65,9 +73,12 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .list ol{list-style:none;margin:0;padding:0}
 .list li{border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
-.list li a{display:block;padding:1rem 0 1.05rem;text-decoration:none}
+.list li a{display:block;position:relative;padding:1rem 0 1.05rem 4.25rem;text-decoration:none}
+.glass-icon{display:block;width:3.25rem;height:3.25rem}
+.glass-icon .lead{fill:none}
+.list .glass-icon{position:absolute;left:0;top:1.1rem}
 .list .t{display:block;font:400 1.5rem/1.15 var(--head);text-wrap:balance}
-.list .s{display:block;padding-top:.2rem;line-height:1.35;font-size:1.125rem}
+.list .s{display:block;text-wrap:balance;padding-top:.2rem;line-height:1.35;font-size:1.125rem}
 .list small{display:block;padding-top:.35rem;color:var(--soft)}
 .list li a:hover .t{color:var(--c)}
 .colon{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
@@ -83,6 +94,7 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .top .t{display:block;font-size:2.5rem;line-height:1.05}
 .top .s{display:block;padding-top:.6rem;font:italic 400 1.375rem/1.3 var(--text);text-wrap:balance}
 .when{margin:0;padding-top:1.1rem;color:var(--dim)}
+.when .glass-icon{display:inline-block;width:2.5rem;height:2.5rem;margin-inline-end:.6rem;vertical-align:middle}
 article{padding-top:2rem}
 article p,article ul,article ol,article blockquote{margin:0 0 1.15em}
 article h2{font-size:1.875rem;color:var(--c);padding-top:1.5rem;margin-bottom:.85rem}
@@ -142,5 +154,5 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .list ol{display:grid;grid-template-columns:1fr 1fr;column-gap:3rem;border-top:2px solid var(--line)}
   .list li,.list li:last-child{border-bottom:1px solid var(--line)}
 }
-@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose *{animation:none}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose *{animation:none}.rose *,.label{transition:none}}
 @media print{.rose *{animation:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}}
