@@ -98,6 +98,25 @@ for (const p of ['', '2026/good-friday/']) {
   assert.ok(kept >= first.length - 6, `${kept} of ${first.length} kept on ${p}`);
   assert.equal(norm(document, p), nextBuild(p), p);
 }
+// Pointing at any pane, a new one included, names its homily; pointing at a title lights its pane, and only that one.
+{
+  const { document } = await open('', after.files), { PointerEvent, MouseEvent } = document.defaultView;
+  const over = (el) => el.dispatchEvent(new (PointerEvent || MouseEvent)('pointerover', { bubbles: true }));
+  (await import(join(before.dist, 'app/label.js'))).label(document);
+  const panes = [...document.querySelectorAll('.glass>a')], rows = [...document.querySelectorAll('.list li a')], tip = document.querySelector('.label');
+  const to = (a) => new URL(a.getAttribute('href'), base).href;
+  assert.equal(panes.length, rows.length);
+  for (const row of rows) {
+    const pane = panes.find((a) => to(a) === to(row));
+    over(pane.firstElementChild);
+    assert.ok(tip.classList.contains('on'));
+    assert.equal(tip.querySelector('b').textContent + (row.querySelector('.s') ? ': ' : ''), row.querySelector('.t').textContent);
+    over(row);
+    assert.deepEqual([...document.querySelectorAll('.lit')], [pane]);
+    const looks = (el) => [...el.children].map((p) => p.localName + (p.getAttribute('fill') || p.getAttribute('class'))).slice(0, 4).join();
+    assert.equal(looks(row.querySelector('.glass-icon g')), looks(pane)); // the same glass in both places
+  }
+}
 assert.doesNotMatch(await show(''), /Not Yet|Every Babylon|In No Wise/);
 for (const p of ['2026/truly-saved/', '2026/the-beast-of-revelation/', '2027/not-yet/', '2026/never-was/', 'nothing/']) {
   const { document } = await open(p, after.files);

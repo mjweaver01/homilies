@@ -87,6 +87,10 @@ export const beads = (slots) => slots.map(({ r1, a, w, depth }) => {
   return draw({ cx, cy, r: f(Math.max(0, Math.min(depth * 0.075, w * r * 0.12))) });
 }).join('');
 
+// A homily's own glass, standing upright. It is the same whatever ring its pane is in, and however many there are.
+export const icon = (h) => `<svg class="glass-icon" viewBox="-36 -36 72 72" aria-hidden="true"><g transform="translate(0 157)" stroke="#17102a" stroke-width="2.2" stroke-linejoin="round">${
+  pieces({ h, r0: 124, r1: 191, a: 0, w: Math.PI / 7.5, depth: 72 }).slice(0, -1).map(draw).join('')}</g></svg>`;
+
 export function roseWindow(homilies, { href, only, id = 'w' } = {}) {
   const slots = plan(homilies), cross = 'M-6-34H6V-13H25V-1H6V34H-6V-1H-25V-13H-6Z';
   if (only !== undefined) {
