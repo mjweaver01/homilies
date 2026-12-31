@@ -120,8 +120,8 @@ export const tracery = (slots) => slots.filter((s) => s.r > 3).map((s, _, open) 
     r > 2.2 ? jewel(0.86, 'fill="#cfe4ff"') + jewel(0.62, 'fill="#c8203c"') + jewel(0.26, 'fill="#ffd86b" stroke="none"') : ''}</g>`;
 }).join('');
 
-// A homily's own light, as in its pane.
-export const icon = (h) => `<svg class="glass-icon" viewBox="-58.5 -58.5 117 117" aria-hidden="true"><defs>${sheen}</defs><g class="picture">${picture(h)}</g></svg>`;
+// A homily's own light, as in its pane. With `fill`, it covers its box and is cut off at the edges.
+export const icon = (h, fill) => `<svg class="glass-icon" viewBox="-58.5 -58.5 117 117"${fill ? ' preserveAspectRatio="xMidYMid slice"' : ''} aria-hidden="true"><defs>${sheen}</defs><g class="picture">${picture(h)}</g></svg>`;
 
 // A narrow band of glass around the whole window, and one around the middle.
 function border(near, far, n) {
@@ -135,9 +135,11 @@ export function roseWindow(homilies, { href, only, id = 'w' } = {}) {
     const panes = slots.map(({ h, ...o }) => draw({ d: outline(o), fill: h.stem === only ? glass[h.season][1] : '#4b3d63' })).join('');
     return `<svg class="mini" viewBox="-200 -200 400 400" aria-hidden="true"><g>${panes}</g><path d="${cross}" transform="scale(1.25)" fill="#fff6df"/></svg>`;
   }
-  // --i is a pane's turn to light, 0 for the oldest homily and 1 for the newest; style.css does the lighting.
-  const panes = slots.map((s, i) => `<a href="${href(s.h)}" tabindex="-1" style="--i:${f2(i / (slots.length - 1 || 1))}">${pieces(s).map(draw).join('')}</a>`).join('');
-  return `<svg class="rose" viewBox="-212 -212 424 424" aria-hidden="true">
+  const panes = slots.map((s) => `<a href="${href(s.h)}" tabindex="-1">${pieces(s).map(draw).join('')}</a>`).join('');
+  // The light that opens the page lies over the glass, so the window itself is drawn only once: the color it casts on
+  // the wall, the night, the sun and the cross. style.css moves them. They come first, or the lit window could show before them.
+  const outer = slots.filter((s) => s.ring === slots.at(-1).ring), cast = [...outer, outer[0]].map((s) => glass[s.h.season][1]).join();
+  return `<div class="window"><i class="cast" style="background:conic-gradient(${cast})"></i><i class="night"></i><i class="sun"></i><i class="cross"></i><svg class="rose" viewBox="-212 -212 424 424" aria-hidden="true">
 <defs>${sheen}<radialGradient id="${id}l" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="206"><stop offset="0" stop-color="#fff8e0" stop-opacity=".7"/><stop offset=".25" stop-color="#fff1cf" stop-opacity=".26"/><stop offset=".6" stop-color="#fff1cf" stop-opacity=".03"/><stop offset="1" stop-color="#1a0f2c" stop-opacity=".22"/></radialGradient>
 <radialGradient id="${id}c" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="46"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffe9b0"/><stop offset="1" stop-color="#f3b84a"/></radialGradient></defs>
 <circle r="211" fill="#5a4a73"/><circle r="207.5" fill="#17102a"/>
@@ -145,5 +147,5 @@ export function roseWindow(homilies, { href, only, id = 'w' } = {}) {
 <g class="glass" stroke="#17102a" stroke-width="1.6" stroke-linejoin="round">${panes}</g><g class="tracery" stroke="#17102a" stroke-width="1.4" stroke-linejoin="round">${tracery(slots)}</g>
 <g class="edge">${border(43.5, 49.5, 32)}</g><circle class="heart" r="43.5" fill="url(#${id}c)" stroke="#17102a" stroke-width="2.4"/>
 <circle class="light" r="206" fill="url(#${id}l)" pointer-events="none"/>
-<path d="${cross}" fill="#fffdf6" stroke="#17102a" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+<path d="${cross}" fill="#fffdf6" stroke="#17102a" stroke-width="2.4" stroke-linejoin="round"/></svg></div>`;
 }

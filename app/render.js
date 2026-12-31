@@ -129,9 +129,10 @@ export function pages(homilies, { site, link, home }) {
   function homilyPage(h) {
     const { epigraph, body, source } = words(h);
     const more = site.companions?.[h.stem];
-    return `<div class="page ${h.season}" data-stem="${h.stem}"><div class="bar" aria-hidden="true"></div><header class="top"><div class="in"><a class="back" href="${home}">${roseWindow(homilies, { only: h.stem })}<span>All homilies</span></a>
+    return `<div class="page ${h.season}" data-stem="${h.stem}"><div class="bar" aria-hidden="true"></div><header class="top"><div class="blown" aria-hidden="true">${icon(h, true)}</div><div class="in"><a class="back" href="${home}">${roseWindow(homilies, { only: h.stem })}<span>All homilies</span></a>
+<div class="title"><div class="own">${icon(h)}</div>
 <!--words--><h1>${heading(h)}</h1><!--/words-->
-<p class="when">${icon(h)}${names[h.season]} · <time datetime="${h.date}">${longDate(h.date)}</time> · ${h.minutes} min</p></div></header>
+<p class="when">${names[h.season]} · <time datetime="${h.date}">${longDate(h.date)}</time> · ${h.minutes} min</p></div></div></header>
 <main><article><!--words-->${epigraph}${body}<!--/words--></article>
 ${more ? `<p class="more"><a href="${esc(more.url)}">${esc(more.text)}</a></p>` : ''}
 ${source ? `<footer class="notes"><!--words-->${source}<!--/words--></footer>` : ''}</main>

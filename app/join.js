@@ -33,9 +33,9 @@ export async function joinList(document, { html, now, known, base }) {
   if (!glass) { document.body.replaceChildren(fresh); return; } // a cached page from before this file
   const address = (el) => new URL((el.matches('a') ? el : el.querySelector('a')).getAttribute('href'), base).href;
   const was = [...glass.children].map((a) => known.get(address(a)));
-  if (may(document)) { // let the window finish lighting: the new panes are next in turn
-    const lights = glass.closest('svg').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}));
-    await Promise.race([Promise.all(lights), sleep(2500)]);
+  if (may(document)) { // let the window finish lighting: the new panes come after it
+    const lights = (glass.closest('.window') || glass).getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}));
+    await Promise.race([Promise.all(lights), sleep(4500)]);
   }
   const lively = may(document) && was.every(Boolean);
   joinRows(...both('.list'), address, lively);
@@ -88,7 +88,6 @@ async function reword(el, to, lively) {
 
 async function joinWindow(svg, fresh, { now, was, address, lively }) {
   const [glass, next] = [svg, fresh].map((s) => s.querySelector('.glass')), stone = svg.querySelector('.tracery');
-  const turns = [...next.children].map((a) => a.getAttribute('style'));
   const old = new Map([...glass.children].map((a, i) => [was[i]?.stem, a]));
   const added = weave(glass, next, address, (pane, to) => {
     const [a, b] = [pane, to].map((el) => el.querySelector('.picture'));
@@ -127,7 +126,9 @@ async function joinWindow(svg, fresh, { now, was, address, lively }) {
     await Promise.race([Promise.all(added.flatMap((a) => a.getAnimations({ subtree: true })).map((a) => a.finished.catch(() => {}))), sleep(4000)]);
   }
   draw(plan(now));
-  panes.forEach((a, i) => a.setAttribute('style', turns[i]));
+  for (const a of panes) a.removeAttribute('style');
+  const [cast, to] = [svg, fresh].map((s) => s.parentElement?.querySelector('.cast'));
+  if (cast && to) cast.setAttribute('style', to.getAttribute('style'));
 }
 
 /* ---------- a homily's own page ---------- */
@@ -139,7 +140,10 @@ export function joinWords(document, { html, address }) {
   const page = document.querySelector('.page'), to = make(document, html).querySelector('.page');
   const same = settle(address), kind = (el) => el.localName + el.className, added = [];
   const into = (box, next) => added.push(...weave(box, next, same));
-  for (const q of ['h1', '.when']) if (page.querySelector(q).innerHTML !== to.querySelector(q).innerHTML) page.querySelector(q).innerHTML = to.querySelector(q).innerHTML;
+  for (const q of ['.blown', '.own', 'h1', '.when']) {
+    const [a, b] = [page, to].map((el) => el.querySelector(q));
+    if (a && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; // a cached page can be older than its picture
+  }
   page.querySelector('.back').replaceChildren(...to.querySelector('.back').children);
   added.push(...weave(page.querySelector('main'), to.querySelector('main'), kind, into));
   into(page.querySelector('.steps'), to.querySelector('.steps'));
