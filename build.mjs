@@ -15,17 +15,17 @@ const site = JSON.parse(readFileSync(join(here, 'site.json'), 'utf8'));
 const folder = homiliesFolder();
 const single = process.argv.includes('--single') && process.argv[process.argv.indexOf('--single') + 1];
 
-// The patterns homilies already have online, so that one written in between never changes them.
+// The pictures homilies already have online, so that one written in between never changes them.
 let published = [];
 try { published = JSON.parse(readFileSync(process.env.PUBLISHED, 'utf8')).homilies; } catch { /* none: each is given anew */ }
-const kept = new Map(published.map((h) => [h.stem, h.pattern]));
+const kept = new Map(published.map(({ stem, picture, cut }) => [stem, { picture, cut }]));
 
 const drafts = {}, found = [];
 for (const file of readdirSync(folder).filter((n) => NAME.test(n))) {
   const bytes = readFileSync(join(folder, file)), stem = file.slice(0, -3);
   const sha = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'); // git's own name for this version
   const h = parse(stem, bytes.toString('utf8'));
-  if (h) found.push({ ...h, sha, pattern: kept.get(stem) });
+  if (h) found.push({ ...h, sha, ...kept.get(stem) });
   else drafts[stem] = sha;
 }
 const homilies = arrange(found);

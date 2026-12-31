@@ -1,6 +1,6 @@
 // Brings what is newer in digi-twin into a page that is already open, in place. Whatever is unchanged
 // stays the same element, so the scroll position, the focus and every link are kept.
-import { beads, pieces, plan } from './window.js';
+import { pieces, plan, tracery } from './window.js';
 
 const make = (document, html) => Object.assign(document.createElement('template'), { innerHTML: html }).content;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -87,17 +87,20 @@ async function reword(el, to, lively) {
 }
 
 async function joinWindow(svg, fresh, { now, was, address, lively }) {
-  const [glass, next] = [svg, fresh].map((s) => s.querySelector('.glass')), round = svg.querySelector('.beads');
+  const [glass, next] = [svg, fresh].map((s) => s.querySelector('.glass')), stone = svg.querySelector('.tracery');
   const turns = [...next.children].map((a) => a.getAttribute('style'));
   const old = new Map([...glass.children].map((a, i) => [was[i]?.stem, a]));
-  const added = weave(glass, next, address), panes = [...glass.children];
+  const added = weave(glass, next, address, (pane, to) => {
+    const [a, b] = [pane, to].map((el) => el.querySelector('.picture'));
+    if (a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+  }), panes = [...glass.children];
   const pane = new Map(now.map((h, i) => [h.stem, panes[i]])), ghost = new Map();
   const draw = (slots) => {
     for (const slot of slots) {
       const el = (slot.leaving ? ghost : pane).get(slot.h.stem);
-      pieces(slot).forEach((piece, i) => { for (const k of ['d', 'cx', 'cy', 'r', 'fill']) if (k in piece) el.children[i].setAttribute(k, piece[k]); });
+      pieces(slot).forEach((piece, i) => { for (const k of ['d', 'transform', 'fill']) if (k in piece) el.children[i].setAttribute(k, piece[k]); });
     }
-    round.innerHTML = beads(slots);
+    stone.innerHTML = tracery(slots);
   };
 
   if (lively) {

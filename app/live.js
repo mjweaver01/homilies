@@ -3,6 +3,8 @@
 // address the next build will give it. If GitHub can't be reached, the page stays as it was built.
 const root = new URL('../', import.meta.url).href;
 
+const glassOf = ({ picture, cut } = {}) => ({ picture, cut });
+
 async function newest({ site, homilies }, { fetch, store }) { // file name → git's id for its contents
   const { repo, branch, folder } = site.source, key = 'homilies-now';
   const build = homilies.map((h) => h.sha).join(); // an answer from before this build may be older than it
@@ -34,7 +36,7 @@ export async function start({ document, address, base = root, fetch, store }) {
       const { repo, branch, folder } = site.source;
       const reply = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/${folder}/${encodeURIComponent(stem)}.md`);
       if (!reply.ok) throw new Error(`GitHub answered ${reply.status}`);
-      return { ...parse(stem, await reply.text()), stem, pattern: have.get(stem)?.pattern }; // changed words keep their glass
+      return { ...parse(stem, await reply.text()), stem, ...glassOf(have.get(stem)) }; // changed words keep their picture
     };
     let changed = have.size !== names.filter((n) => have.has(n)).length;
     const list = await Promise.all(names.map(async (stem) => {
