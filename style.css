@@ -68,19 +68,20 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
    brightens by dividing: glass blazes as the light comes through it, and the black of lead and stone stays black.
    Only these layers move, and they end by changing nothing, so the window behind them is drawn once and never jumps.
    Every pane can be pressed from the start. */
-@property --far{syntax:"<percentage>";inherits:true;initial-value:200%}
+@property --far{syntax:"<percentage>";inherits:false;initial-value:200%}
 .hero{isolation:isolate} /* the light mixes with the glass and the wall, and nothing else */
-.window{position:relative;--day:3.2s}
-.window i{position:absolute;inset:0;border-radius:50%;pointer-events:none;visibility:hidden}
-.window .night,.window .sun{inset:.2%;animation:morning var(--day) linear}
+.window{position:relative;--day:1.6s}
+.rose{animation:apart calc(var(--day) + .4s)} /* on a sheet of its own while the light moves over it */
+@keyframes apart{from,to{transform:translateZ(0)}}
+.window i{position:absolute;z-index:1;inset:0;border-radius:50%;pointer-events:none;visibility:hidden}
+.window .night,.window .sun{inset:.2%;animation:morning var(--day) linear;will-change:transform}
 .night{mix-blend-mode:multiply;background:radial-gradient(circle closest-side,#fff calc(var(--far) - 46%),#ffedc8 calc(var(--far) - 32%),#f0b080 calc(var(--far) - 20%),#a9688c calc(var(--far) - 9%),#635092 calc(var(--far) + 2%),#3b3569 calc(var(--far) + 20%))}
-.sun{mix-blend-mode:color-dodge;overflow:hidden}
-.sun::before,.sun::after{content:"";position:absolute;inset:0}
-.sun::before{background:radial-gradient(circle closest-side,#fff0d000 calc(var(--far) - 66%),#fff0d058 calc(var(--far) - 32%),#ffe0b000 calc(var(--far) - 4%))}
-.sun::after{background:conic-gradient(from 8deg,#fff3da00,#fff3da45 14deg,#fff3da00 31deg 48deg,#fff3da39 66deg,#fff3da00 79deg 101deg,#fff3da4c 118deg,#fff3da00 140deg 152deg,#fff3da34 171deg,#fff3da00 186deg 203deg,#fff3da48 224deg,#fff3da00 243deg 262deg,#fff3da37 277deg,#fff3da00 296deg 309deg,#fff3da45 331deg,#fff3da00 349deg);
-  -webkit-mask:radial-gradient(circle closest-side,#0000 calc(var(--far) - 85%),#000 calc(var(--far) - 40%),#0000 calc(var(--far) + 4%));mask:radial-gradient(circle closest-side,#0000 calc(var(--far) - 85%),#000 calc(var(--far) - 40%),#0000 calc(var(--far) + 4%));animation:turn var(--day) ease-out}
+.window .sun{mix-blend-mode:color-dodge;overflow:hidden;animation-name:rising}
+.sun::before,.sun::after{content:"";position:absolute;inset:0;border-radius:50%;will-change:transform;animation:rise var(--day) linear backwards}
+.sun::before{background:radial-gradient(circle closest-side,#fff0d000 12%,#fff0d058 62%,#ffe0b000)}
+.sun::after{background:conic-gradient(from 8deg,#fff3da00,#fff3da45 14deg,#fff3da00 31deg 48deg,#fff3da39 66deg,#fff3da00 79deg 101deg,#fff3da4c 118deg,#fff3da00 140deg 152deg,#fff3da34 171deg,#fff3da00 186deg 203deg,#fff3da48 224deg,#fff3da00 243deg 262deg,#fff3da37 277deg,#fff3da00 296deg 309deg,#fff3da45 331deg,#fff3da00 349deg);-webkit-mask:radial-gradient(circle closest-side,#0000 8%,#000 60%,#0000);mask:radial-gradient(circle closest-side,#0000 8%,#000 60%,#0000)}
 .window .cross{border-radius:0;background:#fffdf6;clip-path:polygon(48.87% 42.26%,51.13% 42.26%,51.13% 47.22%,55.61% 47.22%,55.61% 49.48%,51.13% 49.48%,51.13% 57.74%,48.87% 57.74%,48.87% 49.48%,44.39% 49.48%,44.39% 47.22%,48.87% 47.22%);animation:cross var(--day) linear}
-.window .cast{inset:-3%;z-index:-1;filter:blur(2.25rem);animation:cast calc(var(--day) + .6s) linear}
+.window .cast{inset:-3%;z-index:-1;filter:blur(2.25rem);animation:cast calc(var(--day) + .4s) linear}
 @keyframes morning{
   0%{--far:-14%;visibility:visible}
   5%{--far:-14%;animation-timing-function:cubic-bezier(.3,0,.6,.8)}
@@ -88,9 +89,15 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
   to{--far:190%;visibility:visible}
 }
 @keyframes cross{0%{opacity:0;visibility:visible}4%{opacity:0;animation-timing-function:ease-out}20%,50%{opacity:1}75%,to{opacity:0;visibility:visible}}
-@keyframes turn{from{transform:rotate(-14deg)}}
+@keyframes rising{0%,6%{opacity:0;visibility:visible}14%{opacity:1}50%{opacity:1;animation-timing-function:ease-in-out}92%,to{opacity:0;visibility:visible}}
+@keyframes rise{
+  0%{transform:scale(.01) rotate(-16deg)}
+  5%{transform:scale(.01) rotate(-16deg);animation-timing-function:cubic-bezier(.3,0,.6,.8)}
+  25%{transform:scale(.34) rotate(-9deg);animation-timing-function:cubic-bezier(.3,.3,.6,1)}
+  to{transform:scale(2) rotate(2deg)}
+}
 @keyframes cast{0%,38%{opacity:0;visibility:visible}70%{opacity:.6;animation-timing-function:ease-in-out}to{opacity:0;visibility:visible}}
-.been .window i,.been .window ::before,.been .window ::after{animation:none}
+.been .rose,.been .window i,.been .window ::before,.been .window ::after{animation:none}
 /* A homily that joins the open window: its opening is there first, then its light. */
 .glass>[style*="--wait"]{animation:kindle .7s cubic-bezier(.3,.6,.3,1) var(--wait) backwards}
 .glass>[style*="--wait"] .gleam{animation:gleam .8s ease-out var(--wait) backwards}
@@ -198,5 +205,5 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .own{left:auto;right:calc(100% + 2.5rem)}
   .own .glass-icon{width:14rem;height:14rem}
 }
-@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose *,.window i,.window ::before,.window ::after{animation:none!important}.rose *,.label{transition:none}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose,.rose *,.window i,.window ::before,.window ::after{animation:none!important}.rose *,.label{transition:none}}
 @media print{.rose *,.window i{animation:none!important}.blown,.own{display:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}}
