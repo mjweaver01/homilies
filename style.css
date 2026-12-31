@@ -61,17 +61,41 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .label.on{opacity:1}
 .label b{display:block;font:400 1.25rem/1.15 var(--head);text-wrap:balance}
 .label small{display:block;padding-top:.2rem;color:#655a75}
-/* The light comes from the cross and reaches the panes in the order the homilies were written.
-   The glass is only dim before its turn, never missing, and every pane can be pressed from the start. */
 .gleam{opacity:0;stroke:none}
-.glass>*{--turn:var(--wait,calc(.1s + var(--i)*1s))}
-.glass>*{animation:kindle .7s cubic-bezier(.3,.6,.3,1) var(--turn) backwards}
-.gleam{animation:gleam .8s ease-out var(--turn) backwards}
-.heart,.tracery,.edge{animation:kindle .9s ease-out backwards}
-.light{animation:dawn 1.5s ease-out backwards}
+/* Morning comes. The window stands dark, the cross lights, and its light goes out through the rings to the border.
+   --far is how far it has come, as a share of the way to the edge. The night multiplies the colors under it, so the
+   glass keeps its hue in the dark, and at the light's edge they pass through the colors of a sunrise. The sun
+   brightens by dividing: glass blazes as the light comes through it, and the black of lead and stone stays black.
+   Only these layers move, and they end by changing nothing, so the window behind them is drawn once and never jumps.
+   Every pane can be pressed from the start. */
+@property --far{syntax:"<percentage>";inherits:true;initial-value:200%}
+.hero{isolation:isolate} /* the light mixes with the glass and the wall, and nothing else */
+.window{position:relative;--day:3.2s}
+.window i{position:absolute;inset:0;border-radius:50%;pointer-events:none;visibility:hidden}
+.window .night,.window .sun{inset:.2%;animation:morning var(--day) linear}
+.night{mix-blend-mode:multiply;background:radial-gradient(circle closest-side,#fff calc(var(--far) - 46%),#ffedc8 calc(var(--far) - 32%),#f0b080 calc(var(--far) - 20%),#a9688c calc(var(--far) - 9%),#635092 calc(var(--far) + 2%),#3b3569 calc(var(--far) + 20%))}
+.sun{mix-blend-mode:color-dodge;overflow:hidden}
+.sun::before,.sun::after{content:"";position:absolute;inset:0}
+.sun::before{background:radial-gradient(circle closest-side,#fff0d000 calc(var(--far) - 66%),#fff0d058 calc(var(--far) - 32%),#ffe0b000 calc(var(--far) - 4%))}
+.sun::after{background:conic-gradient(from 8deg,#fff3da00,#fff3da45 14deg,#fff3da00 31deg 48deg,#fff3da39 66deg,#fff3da00 79deg 101deg,#fff3da4c 118deg,#fff3da00 140deg 152deg,#fff3da34 171deg,#fff3da00 186deg 203deg,#fff3da48 224deg,#fff3da00 243deg 262deg,#fff3da37 277deg,#fff3da00 296deg 309deg,#fff3da45 331deg,#fff3da00 349deg);
+  -webkit-mask:radial-gradient(circle closest-side,#0000 calc(var(--far) - 85%),#000 calc(var(--far) - 40%),#0000 calc(var(--far) + 4%));mask:radial-gradient(circle closest-side,#0000 calc(var(--far) - 85%),#000 calc(var(--far) - 40%),#0000 calc(var(--far) + 4%));animation:turn var(--day) ease-out}
+.window .cross{border-radius:0;background:#fffdf6;clip-path:polygon(48.87% 42.26%,51.13% 42.26%,51.13% 47.22%,55.61% 47.22%,55.61% 49.48%,51.13% 49.48%,51.13% 57.74%,48.87% 57.74%,48.87% 49.48%,44.39% 49.48%,44.39% 47.22%,48.87% 47.22%);animation:cross var(--day) linear}
+.window .cast{inset:-3%;z-index:-1;filter:blur(2.25rem);animation:cast calc(var(--day) + .6s) linear}
+@keyframes morning{
+  0%{--far:-14%;visibility:visible}
+  5%{--far:-14%;animation-timing-function:cubic-bezier(.3,0,.6,.8)}
+  25%{--far:36%;animation-timing-function:cubic-bezier(.3,.3,.6,1)}
+  to{--far:190%;visibility:visible}
+}
+@keyframes cross{0%{opacity:0;visibility:visible}4%{opacity:0;animation-timing-function:ease-out}20%,50%{opacity:1}75%,to{opacity:0;visibility:visible}}
+@keyframes turn{from{transform:rotate(-14deg)}}
+@keyframes cast{0%,38%{opacity:0;visibility:visible}70%{opacity:.6;animation-timing-function:ease-in-out}to{opacity:0;visibility:visible}}
+.been .window i,.been .window ::before,.been .window ::after{animation:none}
+/* A homily that joins the open window: its opening is there first, then its light. */
+.glass>[style*="--wait"]{animation:kindle .7s cubic-bezier(.3,.6,.3,1) var(--wait) backwards}
+.glass>[style*="--wait"] .gleam{animation:gleam .8s ease-out var(--wait) backwards}
 @keyframes kindle{from{opacity:.2}}
 @keyframes gleam{35%{opacity:.5}}
-@keyframes dawn{from{opacity:0}}
 .list{max-width:76rem;margin:auto;padding:0 1.25rem 4rem}
 .list section{padding-top:2.75rem}
 .list header{border-bottom:2px solid var(--c);padding-bottom:.5rem}
@@ -90,7 +114,12 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .colon{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
 
 /* a homily */
-.top{background:var(--wall);color:var(--glow)}
+.top{--dim:#e2d8f1;position:relative;isolation:isolate;overflow:hidden;background:var(--wall);color:var(--glow)}
+/* its picture again, large and out of focus, as the light a window throws on a wall */
+.blown{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.blown .glass-icon{position:absolute;inset:-4rem;width:calc(100% + 8rem);height:calc(100% + 8rem);filter:blur(clamp(1.5rem,3vw,2.75rem)) saturate(1.5) brightness(.5)}
+.blown::after{content:"";position:absolute;inset:0;background:var(--wall);opacity:.35}
+.own .glass-icon{width:8.5rem;height:8.5rem;margin:1rem 0 0 -.25rem;filter:drop-shadow(0 .25rem 1rem #0007)}
 .top .in,.page main>*,.steps{max-width:38rem;margin-inline:auto;padding-inline:1.25rem}
 .top .in{padding-top:.75rem;padding-bottom:2rem}
 .back{display:inline-flex;align-items:center;gap:.75rem;min-height:3.5rem;text-decoration:none;color:var(--dim)}
@@ -100,7 +129,6 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .top .t{display:block;font-size:2.5rem;line-height:1.05}
 .top .s{display:block;padding-top:.6rem;font:italic 400 1.375rem/1.3 var(--text);text-wrap:balance}
 .when{margin:0;padding-top:1.1rem;color:var(--dim)}
-.when .glass-icon{display:inline-block;width:2.5rem;height:2.5rem;margin-inline-end:.6rem;vertical-align:middle}
 article{padding-top:2rem}
 article p,article ul,article ol,article blockquote{margin:0 0 1.15em}
 article h2{font-size:1.875rem;color:var(--c);padding-top:1.5rem;margin-bottom:.85rem}
@@ -146,8 +174,12 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   figure{max-width:38rem}
   .list{padding-inline:2.5rem}
   .top .in{padding-top:1.5rem;padding-bottom:3rem}
-  .top .t{font-size:3.25rem}
+  .top .t{font-size:2.75rem}
   .top .s{font-size:1.625rem}
+  .title{position:relative;min-height:12rem;margin-top:.75rem;padding-left:12.5rem;display:flex;flex-direction:column;justify-content:center}
+  .title h1{padding-top:0}
+  .own{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+  .own .glass-icon{width:11rem;height:11rem;margin:0}
   article{padding-top:3rem}
   .steps{grid-template-columns:1fr 1fr;column-gap:2rem}
   .steps .prev{order:-1}
@@ -160,5 +192,11 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .list ol{display:grid;grid-template-columns:1fr 1fr;column-gap:3rem;border-top:2px solid var(--line)}
   .list li,.list li:last-child{border-bottom:1px solid var(--line)}
 }
-@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose *{animation:none}.rose *,.label{transition:none}}
-@media print{.rose *{animation:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}}
+@media (min-width:72rem){ /* room beside the words: the title keeps their left edge */
+  .title{padding-left:0}
+  .top .t{font-size:3.25rem}
+  .own{left:auto;right:calc(100% + 2.5rem)}
+  .own .glass-icon{width:14rem;height:14rem}
+}
+@media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose *,.window i,.window ::before,.window ::after{animation:none!important}.rose *,.label{transition:none}}
+@media print{.rose *,.window i{animation:none!important}.blown,.own{display:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}}

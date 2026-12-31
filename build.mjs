@@ -45,6 +45,9 @@ let css = readFileSync(join(here, 'style.css'), 'utf8');
 const icon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100"><circle r="50" fill="#241737"/><path d="M-6-36H6V-13H25V-1H6V36H-6V-1H-25V-13H-6Z" fill="#ffdf8a"/></svg>')}`;
 const root = new URL(site.url).pathname; // "/homilies/"
 
+// The window lights when the site is opened or loaded again. Coming back to it from a homily, it is still lit.
+const been = `<script>{const how=performance.getEntriesByType('navigation')[0]?.type;if(how==='back_forward'||how==='navigate'&&document.referrer.startsWith(location.origin+'${root}'))document.documentElement.classList.add('been')}</script>`;
+
 const shell = ({ title, about, path, up, inside }) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(about)}">
@@ -53,7 +56,7 @@ ${path === undefined ? '<meta name="robots" content="noindex">' : `<meta propert
 <meta name="theme-color" content="#241737"><link rel="icon" href="${icon}">
 <link rel="preload" href="${up}fonts/alegreya-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${up}fonts/im-fell-french-canon-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${up}style.css"><script type="module" src="${up}app/live.js"></script></head>
+<link rel="stylesheet" href="${up}style.css"><script type="module" src="${up}app/live.js"></script>${path === '' ? been : ''}</head>
 <body>${inside}</body></html>
 `;
 
