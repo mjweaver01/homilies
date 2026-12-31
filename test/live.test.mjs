@@ -73,15 +73,21 @@ const norm = (doc, path) => { // links written out in full, so that both ways of
 const nextBuild = (path) => norm(new JSDOM(readFileSync(join(after.dist, path, 'index.html'), 'utf8')).window.document, path);
 const paths = (dist) => ['', ...readdirSync(dist).filter((y) => /^\d{4}$/.test(y)).flatMap((y) => readdirSync(join(dist, y)).map((s) => `${y}/${s}/`))];
 
-// Every homily of a season has a pattern of its own, and keeps it when others are written, before it or after it.
+// Every homily has a picture of its own, and keeps it when others are written, before it or after it.
 {
-  const { arrange } = await import(join(before.dist, 'app/render.js')), { season } = await import(join(before.dist, 'app/season.js'));
-  const today = JSON.parse(readFileSync(join(before.dist, 'homilies.json'), 'utf8')).homilies, looks = (h) => `${h.season} ${h.pattern}`;
+  const { arrange, parse } = await import(join(before.dist, 'app/render.js')), { pictures } = await import(join(before.dist, 'app/pictures.js')), { light } = await import(join(before.dist, 'app/glass.js')), { season } = await import(join(before.dist, 'app/season.js'));
+  const today = JSON.parse(readFileSync(join(before.dist, 'homilies.json'), 'utf8')).homilies, looks = (h) => `${h.picture} ${h.cut}`;
   assert.equal(new Set(today.map(looks)).size, today.length);
   const more = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2025, 10, 1 + i * 11)).toISOString().slice(0, 10)).map((date, i) => ({ stem: `${date}-more-${i}`, date, season: season(date) }));
   const then = arrange([...more, ...today]);
-  assert.equal(new Set(then.map(looks)).size, then.length);
-  for (const h of today) assert.equal(then.find((t) => t.stem === h.stem).pattern, h.pattern, h.stem);
+  for (const h of today) assert.equal(looks(then.find((t) => t.stem === h.stem)), looks(h), h.stem);
+  // The words choose, a word by hand comes before them, and a picture that comes back has its glass cut another way.
+  const some = (title, more = '') => parse(`2027-07-0${n += 1}-new`, `---\ntype: homily\n${more}\n---\n# ${title}\n\nWords.\n`); let n = 0;
+  const picked = arrange([some('The Mustard Seed'), some('The Good Shepherd: Psalm 23'), some('A Boat in the Storm'), some('Anything', 'icon: key'), some('Another Boat'), some('Nothing to Go By'), some('Odd', 'icon: constructor')]);
+  assert.deepEqual(picked.slice(0, 5).map(looks), ['sprout 0', 'crook 0', 'boat 0', 'key 0', 'boat 1']);
+  assert.ok(picked.every((h) => Object.hasOwn(pictures, h.picture)));
+  // Every picture draws, in every color of glass and every cut, with no number missing.
+  for (const [name, p] of Object.entries(pictures)) for (const s of ['easter', 'ordinary']) for (const cut of [0, 1, 2, 3]) assert.doesNotMatch(light({ season: s, stem: name, cut }, p), /NaN|undefined|Infinity/, name);
 }
 
 // Nothing new: no page is touched, and only two small files are read.
@@ -124,8 +130,7 @@ for (const p of ['', '2026/good-friday/']) {
     assert.equal(tip.querySelector('b').textContent + (row.querySelector('.s') ? ': ' : ''), row.querySelector('.t').textContent);
     over(row);
     assert.deepEqual([...document.querySelectorAll('.lit')], [pane]);
-    const looks = (el) => [...el.children].map((p) => p.localName + (p.getAttribute('fill') || p.getAttribute('class')) + (p.getAttribute('d') || '').replace(/[^A-Z]/g, '')).slice(0, 4).join();
-    assert.equal(looks(row.querySelector('.glass-icon g')), looks(pane)); // the same glass in both places
+    assert.equal(row.querySelector('.glass-icon .picture').innerHTML, pane.querySelector('.picture').innerHTML); // the same picture in both places
   }
 }
 assert.doesNotMatch(await show(''), /Not Yet|Every Babylon|In No Wise/);

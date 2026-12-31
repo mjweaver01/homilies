@@ -43,7 +43,11 @@ small,figcaption,.when,.back,.new span{font-family:var(--small);font-weight:500;
 figure{position:relative;margin:0;width:100%;max-width:26rem}
 figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance}
 .rose{display:block;width:100%;height:auto}
-.rose .lead{fill:none}
+.lead,.strip{fill:none}
+.strip{stroke-linecap:round}
+.picture{stroke:#17102a;stroke-width:2.2;stroke-linejoin:round}
+.cut{stroke-width:1.3}
+.sheen{fill:url(#sheen);stroke:none}
 .rose a{cursor:pointer}
 .rose a:hover,.rose a.lit{filter:brightness(1.25)}
 .rose .gleam{transition:opacity .2s}
@@ -75,7 +79,6 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .list li:last-child{border-bottom:0}
 .list li a{display:block;position:relative;padding:1rem 0 1.05rem 4.25rem;text-decoration:none}
 .glass-icon{display:block;width:3.25rem;height:3.25rem}
-.glass-icon .lead{fill:none}
 .list .glass-icon{position:absolute;left:0;top:1.1rem}
 .list .t{display:block;font:400 1.5rem/1.15 var(--head);text-wrap:balance}
 .list .s{display:block;text-wrap:balance;padding-top:.2rem;line-height:1.35;font-size:1.125rem}

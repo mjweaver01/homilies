@@ -1,9 +1,11 @@
 // The rose window: one pane for each homily, every line of lead leading back to the cross.
-import { motif } from './patterns.js';
+import { light, sheen } from './glass.js';
+import { pictures } from './pictures.js';
 import { glass } from './season.js';
 
 const f = (n) => n.toFixed(1).replace(/\.0$/, '');
 const f2 = (n) => String(Math.round(n * 100) / 100);
+const f3 = (n) => String(Math.round(n * 1000) / 1000);
 const at = (r, a) => `${f(r * Math.sin(a))} ${f(-r * Math.cos(a))}`;
 
 function rings(n) {
@@ -19,12 +21,21 @@ function rings(n) {
   return out;
 }
 
-// A pane with straight sides and a pointed-round head, like the light of a rose window.
+// A pane with straight sides and a round head, like the light of a rose window: M is where its own light stands.
+const M = 0.5;
+const arch = (r0, r1, a, share, gap) => {
+  const w = Math.min(share, 0.9); // with only a few homilies
+  const rm = r0 + (r1 - r0) * M, side = (k, r) => { const t = Math.max(0, w / 2 - gap / r); return at(r / Math.cos(t), a + k * t); };
+  return { rm, side, broad: Math.max(0, rm * Math.tan(w / 2 - gap / rm)), head: `${f(r1 - rm)} ${f((a * 180) / Math.PI)} 0 0` };
+};
 function pane(r0, r1, a, w, gap) {
-  const s = r0 + (r1 - r0) * 0.6;
-  const i = w / 2 - gap / r0, o = w / 2 - gap / s;
-  return `M${at(r0, a - i)}A${f(r0)} ${f(r0)} 0 0 1 ${at(r0, a + i)}L${at(s, a + o)}` +
-    `Q${at(r1 * 0.985, a + o * 0.92)} ${at(r1, a)}Q${at(r1 * 0.985, a - o * 0.92)} ${at(s, a - o)}Z`;
+  const { rm, side, broad, head } = arch(r0, r1, a, w, gap);
+  return `M${side(-1, r0)}L${side(1, r0)}L${side(1, rm)}A${f(broad)} ${head} ${side(-1, rm)}Z`;
+}
+// Every other quarter of it, for glass a shade deeper.
+function quarters(r0, r1, a, w, gap) {
+  const { rm, side, broad, head } = arch(r0, r1, a, w, gap), middle = at(rm, a);
+  return `M${middle}L${at(r0, a)}L${side(-1, r0)}L${side(-1, rm)}ZM${middle}L${side(1, rm)}A${f(broad)} ${head} ${at(r1, a)}Z`;
 }
 
 const spread = (homilies) => { let n = 0; return rings(homilies.length).map((c) => homilies.slice(n, n += c)); };
@@ -60,25 +71,23 @@ export function plan(now, was = now, e = 1) {
   return out;
 }
 
-// The pieces of glass in one pane, always the same number for the same homily. The last is the gleam as it lights.
+// The pieces of one pane: glass in the color of its season, the lead that holds the light, the light with the homily's
+// picture, and the gleam as it lights. The picture stands upright wherever the pane is, as in a real rose window.
+const picture = (h) => light(h, pictures[h.picture]);
 export function pieces({ h, r0, r1, a, w, depth }) {
-  const [deep, mid, pale] = glass[h.season], { d: lines, lead, flip, dark } = motif(h.pattern);
-  const open = depth > 14 && w * 0.33 * (r0 + 5) > 2.4; // too narrow for glass: only lead
-  const rm = r0 + (r1 - r0) * 0.55, half = Math.min(w * rm * 0.3, depth * 0.24);
-  const [cx, cy] = at(rm, a).split(' ');
-  const shape = (d, rest) => ({ d: open ? d : '', ...rest }), turn = [Math.sin(a), Math.cos(a)];
-  const drawn = lines.replace(/A([\d.]+) [\d.]+/g, (_, r) => `A${f(r * half)} ${f(r * half)}`)
-    .replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${f((rm + y * half) * turn[0] + x * half * turn[1])} ${f(-(rm + y * half) * turn[1] + x * half * turn[0])}`);
-  const whole = open ? pane(r0, r1, a, w, 1.8) : '';
+  const [deep, mid, pale] = glass[h.season], open = depth > 14 && w * 0.33 * (r0 + 5) > 2.4; // too narrow for glass: only lead
+  const { rm, side, broad } = arch(r0, r1, a, w, 1.8), size = Math.max(0, Math.min(broad, (r1 - r0) / 2) - 1.2);
+  const [cx, cy] = at(rm, a).split(' '), whole = open ? pane(r0, r1, a, w, 1.8) : '';
+  const bars = open ? [at(r0, a), at(r1, a), side(-1, rm), side(1, rm)].map((p) => `M${cx} ${cy}L${p}`).join('') : '';
   return [
-    shape(whole, { fill: flip ? deep : mid }),
-    shape(open ? pane(r0 + 5, r1 - depth * 0.13, a, w * 0.66, 1.8) : '', { fill: flip ? mid : deep }),
-    { cx, cy, r: open ? f(half) : '0', fill: dark ? deep : pale },
-    shape(drawn, lead ? { class: 'lead', ...(dark && { stroke: pale }) } : { fill: dark ? pale : deep }),
-    shape(whole, { class: 'gleam', fill: pale }),
+    { d: whole, fill: mid },
+    { d: open ? quarters(r0, r1, a, w, 1.8) : '', fill: deep },
+    { d: bars, class: 'lead' },
+    { transform: `translate(${cx} ${cy}) scale(${f3(open ? size / 58 : 0)})`, inside: h },
+    { d: whole, class: 'gleam', fill: pale },
   ];
 }
-const draw = (o) => `<${'d' in o ? 'path' : 'circle'}${Object.entries(o).map(([k, v]) => ` ${k}="${v}"`).join('')}/>`;
+const draw = ({ inside, ...o }) => inside ? `<g class="picture" transform="${o.transform}">${picture(inside)}</g>` : `<${'d' in o ? 'path' : 'circle'}${Object.entries(o).map(([k, v]) => ` ${k}="${v}"`).join('')}/>`;
 
 // The blue beads where the panes of a ring meet.
 export const beads = (slots) => slots.map(({ r1, a, w, depth }) => {
@@ -86,9 +95,8 @@ export const beads = (slots) => slots.map(({ r1, a, w, depth }) => {
   return draw({ cx, cy, r: f(Math.max(0, Math.min(depth * 0.075, w * r * 0.12))) });
 }).join('');
 
-// A homily's own glass, standing upright. It is the same whatever ring its pane is in, and however many there are.
-export const icon = (h) => `<svg class="glass-icon" viewBox="-36 -36 72 72" aria-hidden="true"><g transform="translate(0 157)" stroke="#17102a" stroke-width="2.2" stroke-linejoin="round">${
-  pieces({ h, r0: 124, r1: 191, a: 0, w: Math.PI / 7.5, depth: 72 }).slice(0, -1).map(draw).join('')}</g></svg>`;
+// A homily's own light, as in its pane.
+export const icon = (h) => `<svg class="glass-icon" viewBox="-58.5 -58.5 117 117" aria-hidden="true"><defs>${sheen}</defs><g class="picture">${picture(h)}</g></svg>`;
 
 export function roseWindow(homilies, { href, only, id = 'w' } = {}) {
   const slots = plan(homilies), cross = 'M-6-34H6V-13H25V-1H6V34H-6V-1H-25V-13H-6Z';
@@ -99,7 +107,7 @@ export function roseWindow(homilies, { href, only, id = 'w' } = {}) {
   // --i is a pane's turn to light, 0 for the oldest homily and 1 for the newest; style.css does the lighting.
   const panes = slots.map((s, i) => `<a href="${href(s.h)}" tabindex="-1" style="--i:${f2(i / (slots.length - 1 || 1))}">${pieces(s).map(draw).join('')}</a>`).join('');
   return `<svg class="rose" viewBox="-206 -206 412 412" aria-hidden="true">
-<defs><radialGradient id="${id}l" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="200"><stop offset="0" stop-color="#fff8e0" stop-opacity=".85"/><stop offset=".25" stop-color="#fff1cf" stop-opacity=".34"/><stop offset=".62" stop-color="#fff1cf" stop-opacity=".05"/><stop offset="1" stop-color="#1a0f2c" stop-opacity=".34"/></radialGradient>
+<defs>${sheen}<radialGradient id="${id}l" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="200"><stop offset="0" stop-color="#fff8e0" stop-opacity=".85"/><stop offset=".25" stop-color="#fff1cf" stop-opacity=".34"/><stop offset=".62" stop-color="#fff1cf" stop-opacity=".05"/><stop offset="1" stop-color="#1a0f2c" stop-opacity=".34"/></radialGradient>
 <radialGradient id="${id}c" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="46"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffe9b0"/><stop offset="1" stop-color="#f3b84a"/></radialGradient></defs>
 <circle r="204" fill="#5a4a73"/><circle r="198" fill="#17102a"/>
 <g class="glass" stroke="#17102a" stroke-width="2.2" stroke-linejoin="round">${panes}</g><g class="beads" fill="#7fa7e8" stroke="#17102a" stroke-width="1.5">${beads(slots)}</g>
