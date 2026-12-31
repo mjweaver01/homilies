@@ -122,7 +122,7 @@ export function pages(homilies, { site, link, home }) {
 
   function steps(h) {
     const i = homilies.indexOf(h), [prev, next] = [homilies[i - 1], homilies[i + 1]];
-    const step = (to, word, cls) => (to ? `<a class="${cls}" href="${link(to)}"><small>${word}</small><span>${esc(to.main)}</span></a>` : '');
+    const step = (to, word, cls) => (to ? `<a class="${cls}" href="${link(to)}">${icon(to)}<small>${word}</small><span>${esc(to.main)}</span></a>` : '');
     return `<nav class="steps" aria-label="More homilies">${step(next, 'Next', 'next')}${step(prev, 'Before this', 'prev')}</nav>`;
   }
 
