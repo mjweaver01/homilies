@@ -70,8 +70,8 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
    Every pane can be pressed from the start. */
 @property --far{syntax:"<percentage>";inherits:false;initial-value:200%}
 .hero{isolation:isolate} /* the light mixes with the glass and the wall, and nothing else */
-.window{position:relative;--day:1.6s}
-.rose{animation:apart calc(var(--day) + .4s)} /* on a sheet of its own while the light moves over it */
+.window{position:relative;--day:.8s}
+.rose{animation:apart calc(var(--day) + .1s)} /* on a sheet of its own while the light moves over it */
 @keyframes apart{from,to{transform:translateZ(0)}}
 .window i{position:absolute;z-index:1;inset:0;border-radius:50%;pointer-events:none;visibility:hidden}
 .window .night,.window .sun{inset:.2%;animation:morning var(--day) linear;will-change:transform}
@@ -81,7 +81,7 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .sun::before{background:radial-gradient(circle closest-side,#fff0d000 12%,#fff0d058 62%,#ffe0b000)}
 .sun::after{background:conic-gradient(from 8deg,#fff3da00,#fff3da45 14deg,#fff3da00 31deg 48deg,#fff3da39 66deg,#fff3da00 79deg 101deg,#fff3da4c 118deg,#fff3da00 140deg 152deg,#fff3da34 171deg,#fff3da00 186deg 203deg,#fff3da48 224deg,#fff3da00 243deg 262deg,#fff3da37 277deg,#fff3da00 296deg 309deg,#fff3da45 331deg,#fff3da00 349deg);-webkit-mask:radial-gradient(circle closest-side,#0000 8%,#000 60%,#0000);mask:radial-gradient(circle closest-side,#0000 8%,#000 60%,#0000)}
 .window .cross{border-radius:0;background:#fffdf6;clip-path:polygon(48.87% 42.26%,51.13% 42.26%,51.13% 47.22%,55.61% 47.22%,55.61% 49.48%,51.13% 49.48%,51.13% 57.74%,48.87% 57.74%,48.87% 49.48%,44.39% 49.48%,44.39% 47.22%,48.87% 47.22%);animation:cross var(--day) linear}
-.window .cast{inset:-3%;z-index:-1;filter:blur(2.25rem);animation:cast calc(var(--day) + .4s) linear}
+.window .cast{inset:-3%;z-index:-1;filter:blur(2.25rem);animation:cast calc(var(--day) + .1s) linear}
 @keyframes morning{
   0%{--far:-14%;visibility:visible}
   5%{--far:-14%;animation-timing-function:cubic-bezier(.3,0,.6,.8)}
