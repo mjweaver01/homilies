@@ -164,9 +164,10 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
 .notes .related{color:var(--ink);font-size:1.1875rem}
 .notes a{color:var(--c);text-underline-offset:.18em}
 .steps{display:grid;gap:0;padding-bottom:4rem}
-.steps a{border-top:1px solid var(--line);padding:1rem 0 1.15rem;text-decoration:none}
-.steps small{display:block;color:var(--soft)}
-.steps span{font:400 1.5rem/1.2 var(--head)}
+.steps a{border-top:1px solid var(--line);padding:1.25rem 0 1.35rem;text-decoration:none;display:grid;grid-template-columns:4.5rem minmax(0,1fr);column-gap:1.1rem;align-content:center}
+.steps .glass-icon{grid-row:1/3;align-self:center;width:4.5rem;height:4.5rem}
+.steps small{align-self:end;color:var(--soft)}
+.steps span{font:400 1.5rem/1.2 var(--head);text-wrap:balance}
 .steps a:hover span{color:var(--c)}
 .bar{display:none}
 @supports (animation-timeline:scroll()){
@@ -190,8 +191,8 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   article{padding-top:3rem}
   .steps{grid-template-columns:1fr 1fr;column-gap:2rem}
   .steps .prev{order:-1}
-  .steps .next:last-child,.steps .prev+.next{text-align:end}
-  .steps .next{text-align:end}
+  .steps .next{grid-column:2;text-align:end;grid-template-columns:minmax(0,1fr) 4.5rem}
+  .steps .next .glass-icon{grid-column:2;grid-row:1/3}
 }
 @media (min-width:64rem){
   .list section{display:grid;grid-template-columns:15rem minmax(0,1fr);column-gap:3rem;padding-top:4rem}
