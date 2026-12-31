@@ -52,7 +52,10 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .rose a:hover,.rose a.lit{filter:brightness(1.25)}
 .rose .gleam{transition:opacity .2s}
 .rose a:hover .gleam,.rose a.lit .gleam{opacity:.25}
-.beads{pointer-events:none}
+.tracery,.edge{pointer-events:none}
+.edge{stroke:#17102a;stroke-width:1.2}
+.rim{stroke:#17102a;stroke-width:3}
+.pearls{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:0 1}
 /* the name of the homily whose pane is pointed at */
 .label{position:absolute;z-index:2;left:0;top:0;width:max-content;max-width:13.5rem;padding:.55rem .9rem .6rem;border-radius:.5rem;background:var(--glow);color:#221a2e;box-shadow:0 .25rem 1.25rem #0009;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s .05s}
 .label.on{opacity:1}
@@ -64,7 +67,7 @@ figcaption{color:var(--dim);text-align:center;padding-top:1rem;text-wrap:balance
 .glass>*{--turn:var(--wait,calc(.1s + var(--i)*1s))}
 .glass>*{animation:kindle .7s cubic-bezier(.3,.6,.3,1) var(--turn) backwards}
 .gleam{animation:gleam .8s ease-out var(--turn) backwards}
-.heart,.beads{animation:kindle .9s ease-out backwards}
+.heart,.tracery,.edge{animation:kindle .9s ease-out backwards}
 .light{animation:dawn 1.5s ease-out backwards}
 @keyframes kindle{from{opacity:.2}}
 @keyframes gleam{35%{opacity:.5}}
