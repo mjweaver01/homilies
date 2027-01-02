@@ -78,6 +78,9 @@ const paths = (dist) => ['', ...readdirSync(dist).filter((y) => /^\d{4}$/.test(y
   const { arrange, parse } = await import(join(before.dist, 'app/render.js')), { pictures } = await import(join(before.dist, 'app/pictures.js')), { light } = await import(join(before.dist, 'app/glass.js')), { season } = await import(join(before.dist, 'app/season.js'));
   const today = JSON.parse(readFileSync(join(before.dist, 'homilies.json'), 'utf8')).homilies, looks = (h) => `${h.picture} ${h.cut}`;
   assert.equal(new Set(today.map(looks)).size, today.length);
+  // A picture chosen in site.json is the one it gets.
+  const { icons } = JSON.parse(readFileSync(new URL('../site.json', import.meta.url), 'utf8'));
+  for (const h of today) if (icons[h.stem]) assert.equal(h.picture, icons[h.stem]);
   const more = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2025, 10, 1 + i * 11)).toISOString().slice(0, 10)).map((date, i) => ({ stem: `${date}-more-${i}`, date, season: season(date) }));
   const then = arrange([...more, ...today]);
   for (const h of today) assert.equal(looks(then.find((t) => t.stem === h.stem)), looks(h), h.stem);
@@ -99,7 +102,7 @@ for (const p of paths(before.dist)) {
 // digi-twin out of reach: every page stays as built.
 for (const p of paths(before.dist)) { const { was, now } = await open(p, null); assert.equal(now, was, p); }
 
-const last = `2026/${JSON.parse(readFileSync(join(before.dist, 'homilies.json'), 'utf8')).homilies.at(-1).stem.slice(11)}/`;
+const last = JSON.parse(readFileSync(join(before.dist, 'homilies.json'), 'utf8')).homilies.at(-1).stem.replace(/^(\d{4})-\d\d-\d\d-(.*)/, '$1/$2/');
 // digi-twin changed: the page now shows what the next build would have made.
 const show = async (p) => norm((await open(p, after.files)).document, p);
 for (const p of ['', '2027/the-lamp/', '2026/good-friday/', last]) {
