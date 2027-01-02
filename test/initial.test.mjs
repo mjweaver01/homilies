@@ -8,7 +8,7 @@ const page = (body) => {
   const html = pages([h], { site: {}, link: () => '#', home: './' }).homilyPage(h);
   return html.slice(html.indexOf('<article>'), html.indexOf('</article>'));
 };
-const first = (html) => (html.match(/<p class="first" style="[^"]*">(.*?)<\/p>/s) || [])[1];
+const first = (html) => (html.match(/<p class="first[^"]*" style="[^"]*">(.*?)<\/p>/s) || [])[1];
 const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 test('the letter stays in the text', () => {
@@ -27,7 +27,7 @@ test('it skips the verse at the top, a heading, a list and a quotation', () => {
   }
 });
 test('only one letter on a page, and none where the alphabet has no letter for it', () => {
-  assert.equal(page('One.\n\nTwo.\n\n## Three\n\nFour.').match(/class="first"/g).length, 1);
+  assert.equal(page('One.\n\nTwo.\n\n## Three\n\nFour.').match(/class="first/g).length, 1);
   for (const body of ['\u05d9\u05d4\u05d5\u05d4 is the Name.', 'Élan.', '![a](b.png)']) assert.equal(first(page(body)), undefined, body);
 });
 test('the same homily always gets the same letter', () => assert.equal(page('Here.'), page('Here.')));

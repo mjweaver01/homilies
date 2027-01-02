@@ -84,15 +84,15 @@ function vine(throws, { leaf, flower }) {
 
 // The sprig in the margin: a stem that sways from side to side, a leaf at every turn.
 function sprig(throws, { leaf, flower }, tall) {
-  const step = 17, x = -10.5, n = Math.floor((tall - 8) / step);
+  const step = 17, x = -15, n = Math.floor((tall - 8) / step);
   let d = `M${x} 4`, out = '', side = throws() < 0.5 ? 1 : -1;
   for (let i = 0; i < n; i++) {
     const y = 4 + i * step;
-    d += `C${x + side * 5} ${y + step * 0.35} ${x + side * 5} ${y + step * 0.65} ${x} ${y + step}`;
-    out += put(leaf, [x + side * 3.4, y + step / 2], side * 118, 0.62) + put(leaf, [x - side * 0.4, y + step * 0.95], -side * 50, 0.55);
+    d += `C${x + side * 4} ${y + step * 0.35} ${x + side * 4} ${y + step * 0.65} ${x} ${y + step}`;
+    out += put(leaf, [x + side * 2.6, y + step / 2], side * 125, 0.5) + put(leaf, [x - side * 0.4, y + step * 0.95], -side * 46, 0.46);
     side = -side;
   }
-  return { d, growth: out + put(flower, [x, 4 + n * step + 2], 0, 0.8) + put(flower, [x, 2], 0, 0.62) };
+  return { d, growth: out + put(flower, [x, 4 + n * step + 2], 0, 0.72) + put(flower, [x, 5], 0, 0.6) };
 }
 
 /* ---------- the letter ---------- */
@@ -100,7 +100,7 @@ function sprig(throws, { leaf, flower }, tall) {
 const stem = (d) => `<path d="${d}" stroke="${LEAD}" stroke-width="4.4"/>`, over = (d, color) => `<path d="${d}" stroke="${color}" stroke-width="2.4"/>`;
 
 // Its picture: a panel of 100 by 100 from 0 0, with room at the left and below for the sprig.
-export const BOX = { left: 20, top: 5, right: 4, tall: 190 };
+const BOX = { left: 24, top: 4, right: 4, tall: 168 };
 function draw({ season, stem: name }, letter, mark) {
   const throws = dice(seed(`${name} ${letter}`)), grows = flora[season], [deep, mid, pale] = glass[season];
   const own = mix(deep, LEAD, 0.35), [first, second] = grounds[Math.floor(throws() * grounds.length)];
@@ -108,7 +108,7 @@ function draw({ season, stem: name }, letter, mark) {
   const [[l, t, r, f], , d] = letters[letter], big = Math.min(76 / (f - t), (mark ? 70 : 82) / (r - l), mark ? 1 : 1.1);
   const seat = `translate(${n1((mark ? 56 : 50) - ((l + r) / 2) * big)} ${n1(50 - ((t + f) / 2) * big)}) scale(${Math.round(big * 1000) / 1000})`;
   const quote = mark ? `<path transform="translate(6.5 59) scale(.68)" d="${letters[mark][2]}" fill="${GOLD[0]}" stroke="${LEAD}" stroke-width="4" paint-order="stroke"/>` : '';
-  const corner = [[1, 1], [99, 1], [99, 99], [1, 99]].map(([x, y]) => `<path d="M${x} ${y - 4.5}L${x + 4.5} ${y}L${x} ${y + 4.5}L${x - 4.5} ${y}Z" fill="${mid}"/>`).join('');
+  const corner = [[1, 1], [99, 1], [99, 99], [1, 99]].map(([x, y]) => `<path d="M${x} ${y - 3.6}L${x + 3.6} ${y}L${x} ${y + 3.6}L${x - 3.6} ${y}Z" fill="${mid}"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-BOX.left} ${-BOX.top} ${100 + BOX.left + BOX.right} ${BOX.tall}"><defs><linearGradient id="g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${GOLD[0]}"/><stop offset=".45" stop-color="${GOLD[1]}"/><stop offset="1" stop-color="${GOLD[2]}"/></linearGradient><clipPath id="p"><path d="M5.6 5.6H94.4V94.4H5.6Z"/></clipPath><path id="l" d="${d}"/><clipPath id="c"><use href="#l"/></clipPath></defs>
 <g fill="none" stroke-linecap="round">${stem(side.d)}${over(side.d, mid)}</g><g stroke="${LEAD}" stroke-width="1" stroke-linejoin="round">${side.growth}</g>
 <path d="M1 1H99V99H1Z" fill="url(#g)" stroke="${LEAD}" stroke-width="1.4"/><path d="M5 5H95V95H5Z" fill="${own}" stroke="${LEAD}" stroke-width="1.2"/>
@@ -131,5 +131,6 @@ export function illuminate(h, html) {
   const uri = draw(h, letter, mark).replace(/\n/g, '').replace(/"/g, "'").replace(/[%#<>&]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
   const end = 3 + open[0].length; // a mark right after the letter, as in I'm, would be taken for a part of it
   const rest = html.slice(end).replace(/^(&#39;|&quot;|[^\w\s<&])/, '<span>$1</span>');
-  return `<p class="first" style="--wide:${wide.toFixed(2)};--letter:url(&quot;data:image/svg+xml,${uri}&quot;)">${html.slice(3, end)}${rest}`;
+  const long = html.replace(/<[^>]+>|&\w+;|&#\d+;/g, '').length; // a short opening is set larger, to stand level with its letter
+  return `<p class="first${long < 60 ? ' brief' : long < 125 ? ' short' : ''}" style="--wide:${wide.toFixed(2)};--letter:url(&quot;data:image/svg+xml,${uri}&quot;)">${html.slice(3, end)}${rest}`;
 }
