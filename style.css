@@ -151,6 +151,14 @@ article img{max-width:100%;height:auto}
 article pre,article table{display:block;max-width:100%;overflow-x:auto}
 .epigraph{font-size:1.4375rem;line-height:1.45;color:var(--c);text-wrap:pretty;padding-bottom:.5rem}
 .ref{white-space:nowrap}
+/* The first letter of a homily. The letter itself stays in the text, unseen; app/initial.js draws it, on a panel of 100
+   units with a sprig that hangs in the margin and takes no room from the lines beside it. --u is the size of a unit:
+   three lines tall on a phone, four on a wider screen. */
+.first{--u:.051rem}
+.first::first-letter{float:left;color:transparent;font:400 1.25rem/calc(100*var(--u)) var(--text);margin:calc(.4rem - 5*var(--u)) .3rem calc(-85*var(--u) - .25rem) calc(-20*var(--u));
+  padding:calc(5*var(--u)) calc(104*var(--u) - var(--wide)*1em) calc(85*var(--u)) calc(20*var(--u));background:var(--letter) 0 0/calc(124*var(--u)) calc(190*var(--u)) no-repeat}
+article :is(h2,h3,blockquote,ul,ol,hr,pre,table){clear:left}
+@media (forced-colors:active){.first::first-letter{float:none;color:inherit;font:inherit;margin:0;padding:0;background:none}}
 .page .more{margin-top:1rem;margin-bottom:0}
 .more a{display:block;border:1px solid var(--c);border-radius:.5rem;padding:.8rem 1.1rem;color:var(--c);font:500 1.125rem/1.35 var(--small);text-decoration:none;text-align:center}
 .more a:hover{background:var(--tint)}
@@ -189,6 +197,7 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .own{position:absolute;left:0;top:50%;transform:translateY(-50%)}
   .own .glass-icon{width:11rem;height:11rem;margin:0}
   article{padding-top:3rem}
+  .first{--u:.069rem}
   .steps{grid-template-columns:1fr 1fr;column-gap:2rem}
   .steps .prev{order:-1}
   .steps .next{grid-column:2;text-align:end;grid-template-columns:minmax(0,1fr) 4.5rem}
@@ -207,4 +216,4 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .own .glass-icon{width:14rem;height:14rem}
 }
 @media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose,.rose *,.window i,.window ::before,.window ::after{animation:none!important}.rose *,.label{transition:none}}
-@media print{.rose *,.window i{animation:none!important}.blown,.own{display:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}}
+@media print{.rose *,.window i{animation:none!important}.blown,.own{display:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}.first::first-letter{color:inherit;font:400 3.1em/.8 var(--head);margin:.06em .08em 0 0;padding:0;background:none}}

@@ -8,13 +8,13 @@ const sheets = {
   b: ['#b9e2ff', '#4b9deb', '#2360bd', '#152f70'], v: ['#e0c2ff', '#a267df', '#66349f', '#3a1c63'],
   n: ['#e0b27c', '#b57a43', '#7f4d25', '#4b2c14'], w: ['#ffffff', '#f6eedb', '#ddd0b6', '#ab9c84'],
 };
-const LEAD = '#17102a';
+export const LEAD = '#17102a';
 const n1 = (n) => String(Math.round(n * 10) / 10);
 export const seed = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
-function dice(n) { // the same throws every time for the same number
+export function dice(n) { // the same throws every time for the same number
   return () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-function mix(a, b, e) {
+export function mix(a, b, e) {
   const [x, y] = [a, b].map((c) => parseInt(c.slice(1), 16));
   return `#${[16, 8, 0].map((k) => Math.round(((x >> k) & 255) * (1 - e) + ((y >> k) & 255) * e).toString(16).padStart(2, '0')).join('')}`;
 }
