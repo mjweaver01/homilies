@@ -1,5 +1,6 @@
 // Turns the homilies into pages. The build uses it for every file, and the browser uses the same
 // code for a homily that reached digi-twin after the site was last built.
+import { illuminate } from './initial.js';
 import { Marked } from './marked.js';
 import { dress } from './pictures.js';
 import { season, names } from './season.js';
@@ -92,7 +93,9 @@ export function pages(homilies, { site, link, home }) {
     const plain = body.find((t) => t.type === 'paragraph');
     h.about = (plain ? marked.parser([plain]).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : h.title);
     if (h.about.length > 200) h.about = `${h.about.slice(0, 200).replace(/\s+\S*$/, '')} …`;
-    return { epigraph, body: render(body, links), source };
+    const opens = body.indexOf(plain); // its first paragraph opens with a decorated letter
+    const main = opens < 0 ? render(body, links) : render(body.slice(0, opens), links) + illuminate(h, render([plain], links)) + render(body.slice(opens + 1), links);
+    return { epigraph, body: main, source };
   }
 
   const heading = (h) => `<span class="t">${esc(h.main)}${h.sub ? `<span class="colon">: </span></span><span class="s">${esc(h.sub)}</span>` : '</span>'}`;

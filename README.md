@@ -13,6 +13,7 @@ The homilies themselves live in digi-twin. This repo holds only the site, with n
 - **Whose pane is whose:** each homily's own light stands beside its title in the list and on its page, with the same picture as its pane, and beside the links to it from the homilies before and after. Behind the title of its page the same picture returns, large and out of focus. Pointing at a pane names its homily, and pointing at a title lights its pane.
 - **A picture of its own:** the homily's words choose it, the title first: The Towel and the Cup gets a cup. A picture is used again only when nothing else fits, and then its glass is cut another way. A homily keeps its picture: the build reads which one each has from the site as it is online.
 - **Choosing the picture yourself:** `icon: anchor` in a file's frontmatter. The names are in `app/pictures.js`, which also says how to draw a new one.
+- **The first letter:** each homily opens with a decorated letter, gold on a winding vine, as in an old book. What grows on the vine belongs to the season: holly at Christmas, lilies at Easter, roses and thorns in Holy Week, grapes in Ordinary Time. How it winds and its colors belong to the homily. It lands on the first paragraph, after the verse at the top, and the real letter stays in the text, so it is still read aloud, found and copied. An opening too short to fill the room beside its letter is set a little larger, and the next paragraph always starts below.
 - **Try it here:** `node build.mjs` writes `dist/`, reading a digi-twin folder beside this one (or `HOMILIES_DIR`). `node check.mjs` then compares every page with its file, letter by letter.
 - **Link from a homily to something made for it:** add it to `companions` in `site.json`.
 
@@ -26,7 +27,9 @@ The homilies themselves live in digi-twin. This repo holds only the site, with n
 | `app/window.js` | The rose window, and each homily's own light |
 | `app/pictures.js` | The pictures, the words that call for them, and which homily has which |
 | `app/glass.js` | Cuts and colors the glass around a picture |
+| `app/initial.js` | The decorated first letter of each homily |
+| `app/letters.js` | The shapes of those letters |
 | `app/label.js` | Names the pane that is pointed at |
 | `style.css` | How it looks, light and dark |
 | `check.mjs` | Proves that no word was lost or changed |
-| `fonts/`, `app/marked.js` | IM Fell French Canon, Alegreya and Alegreya Sans (Open Font License); marked (MIT) |
+| `fonts/`, `app/marked.js` | IM Fell French Canon, Alegreya and Alegreya Sans, and the first letters after Uncial Antiqua (Open Font License); marked (MIT) |
