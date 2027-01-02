@@ -89,6 +89,18 @@ const paths = (dist) => ['', ...readdirSync(dist).filter((y) => /^\d{4}$/.test(y
   const picked = arrange([some('The Mustard Seed'), some('The Good Shepherd: Psalm 23'), some('A Boat in the Storm'), some('Anything', 'icon: key'), some('Another Boat'), some('Nothing to Go By'), some('Odd', 'icon: constructor')]);
   assert.deepEqual(picked.slice(0, 5).map(looks), ['sprout 0', 'crook 0', 'boat 0', 'key 0', 'boat 1']);
   assert.ok(picked.every((h) => Object.hasOwn(pictures, h.picture)));
+  // One that no other homily has comes first, if the words call for it, and not one chosen by hand for a later homily.
+  const text = (title, words, more = '') => parse(`2027-08-${String(m += 1).padStart(2, '0')}-new`, `---\ntype: homily\n${more}\n---\n# ${title}\n\n${words}\n`); let m = 0;
+  const calm = 'He slept in the boat. The boat filled, and the storm broke over the boat. A dove came down to it, and the dove stayed. ';
+  const crossing = (last) => arrange([text('The Boat', calm), text('The Boat Again', calm), text('Later', 'Words.', last)]).map((h) => h.picture);
+  assert.deepEqual(crossing('').slice(0, 2), ['boat', 'dove']);
+  assert.deepEqual(crossing('icon: dove'), ['boat', 'boat', 'dove']);
+  // Written one by one, with the site built in between, they get what they would all get at once.
+  const crowd = Array.from({ length: 70 }, (_, i) => ({ ...text(['The Lamp', 'Peace', 'On the Sea', 'Bread', 'Words'][i % 5], calm.repeat(i % 3)), stem: `2028-01-01-new-${i + 100}`, date: '2028-01-01', season: 'christmas' }));
+  let site = today;
+  for (const h of crowd) site = arrange([...site, h]);
+  assert.deepEqual(arrange([...today, ...crowd]).map(looks), site.map(looks));
+  assert.deepEqual(site.slice(0, today.length).map(looks), today.map(looks));
   // Every picture draws, in every color of glass and every cut, with no number missing.
   for (const [name, p] of Object.entries(pictures)) for (const s of ['easter', 'ordinary']) for (const cut of [0, 1, 2, 3]) assert.doesNotMatch(light({ season: s, stem: name, cut }, p), /NaN|undefined|Infinity/, name);
 }

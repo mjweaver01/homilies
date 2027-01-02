@@ -373,7 +373,7 @@ export const pictures = {
     ],
   },
   jar: {
-    is: 'jar well thirst oil vessel', like: 'water woman samaria drink pitcher clay potter anoint', from: [0, -20], behind: 'v',
+    is: 'jar wells thirst oil vessel', like: 'water woman samaria drink pitcher clay potter anoint', from: [0, -20], behind: 'v',
     pieces: [
       ['g2', land(28, 28)], ['b1', land(38, 38, 'C-20,30 20,30')], ['o2~5', 'M12,-24C32,-26 32,-6 22,0'],
       ['o2~5', 'M-10,-24C-30,-26 -30,-6 -20,0'], ['o1', 'M-10,-36L12,-36L10,-22C26,-12 24,18 8,38L-10,38C-26,18 -28,-12 -10,-22Z'], ['o2', 'M12,-36L10,-22C26,-12 24,18 8,38L0,38C12,20 12,-10 2,-22L3,-36Z'],
@@ -493,8 +493,9 @@ export function spoken({ body = '' }) {
   return Object.fromEntries(words.map(([name, is, like]) => [name, (1000 * (count(text, is) + 2 * count(heads, is) + 0.15 * count(text, like))) / size]));
 }
 
+const CALLS = 2, NAMED = 5; // from here on a homily's words call for a picture, and from here on its title or the line under it names it
 function wanted({ main = '', sub = '', body = '' }) {
-  const text = body.replace(/\n---\n[\s\S]*$/, ''), heads = (text.match(/^#+ .*$/gm) || []).join('\n'), size = Math.max(300, text.split(/\s+/).length);
+  const text = body.replace(/\n---\n[\s\S]*$/, ''), heads = (text.match(/^#+ .*$/gm) || []).join('\n'), size = Math.max(600, text.split(/\s+/).length);
   return Object.fromEntries(words.map(([name, is, like]) => [name,
     count(main, is) * 9 + count(sub, is) * 5 + Math.min(4, count(heads, is) * 2) + often(text, is, size)
     + Math.min(6, count(main, like) * 3) + Math.min(4, count(sub, like) * 2) + often(text, like, size) * 0.4]));
@@ -504,21 +505,26 @@ const usual = { // when no word calls for anything
   holyweek: ['crosses', 'thorns', 'cup'], easter: ['lily', 'tomb', 'sprout'], pentecost: ['dove', 'flame'], ordinary: ['vine', 'sprout', 'crook', 'candle', 'boat', 'mountain'],
 };
 
-// Gives a picture to every homily that has none, oldest first; one that has a picture keeps it. A picture that is
-// taken is used again only when nothing else fits nearly as well, and then its glass is cut another way.
+// Gives a picture to every homily that has none, oldest first; one that has a picture keeps it. It gets the best of
+// those no other homily has, as long as its words call for it. If they call for none of those, a picture its title names
+// is used again; without one, it gets one left over that suits its season. Used again means the best ones for it, the
+// least used first, and its glass cut another way.
 export function dress(homilies) {
-  const used = {};
+  const used = {}, byHand = new Set();
   const take = ({ picture, cut }) => { (used[picture] ??= []).push(cut); };
   const has = (h) => Object.hasOwn(pictures, h.icon || h.picture || '');
-  for (const h of homilies) if (!h.icon && has(h)) take(h);
+  const free = (name) => !used[name] && !byHand.has(name);
+  const times = (name) => (used[name] || []).length;
+  for (const h of homilies) if (has(h)) h.icon ? byHand.add(h.icon) : take(h);
+  const choose = (h) => {
+    const score = wanted(h), fit = Object.keys(score).filter((name) => score[name] >= CALLS).sort((a, b) => score[b] - score[a]), best = score[fit[0]] || 0;
+    const fresh = fit.find(free) || (best < NAMED && [...usual[h.season], ...usual.ordinary].find(free));
+    const again = fit.length ? fit.filter((name) => score[name] >= best * 0.6) : usual[h.season];
+    return fresh || again.reduce((a, b) => (times(b) < times(a) ? b : a));
+  };
   return homilies.map((h) => {
     if (!h.icon && has(h)) return h;
-    let picture = has(h) && h.icon;
-    if (!picture) {
-      const score = wanted(h), fit = Object.keys(score).sort((a, b) => score[b] - score[a]), best = score[fit[0]];
-      const from = best < 2 ? usual[h.season] : fit.filter((name) => score[name] >= Math.max(3, best * 0.6) || name === fit[0]);
-      picture = from.find((name) => !used[name]) || from[0];
-    }
+    const picture = has(h) ? h.icon : choose(h);
     const cuts = Array.from({ length: CUTS }, (_, i) => (used[picture] || []).filter((c) => c === i).length);
     const own = { ...h, picture, cut: picture === h.picture ? h.cut : cuts.indexOf(Math.min(...cuts)) };
     take(own);
