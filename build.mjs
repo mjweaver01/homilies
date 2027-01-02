@@ -25,7 +25,8 @@ for (const file of readdirSync(folder).filter((n) => NAME.test(n))) {
   const bytes = readFileSync(join(folder, file)), stem = file.slice(0, -3);
   const sha = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'); // git's own name for this version
   const h = parse(stem, bytes.toString('utf8'));
-  if (h) found.push({ ...h, sha, ...kept.get(stem) });
+  const icon = h?.icon || site.icons?.[stem]; // chosen by hand: in the file itself, or in site.json
+  if (h) found.push({ ...h, sha, ...kept.get(stem), ...(icon && { icon }) });
   else drafts[stem] = sha;
 }
 const homilies = arrange(found);

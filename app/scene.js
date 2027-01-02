@@ -292,6 +292,7 @@ const country = {
   thorns: { mood: 'dusk', cut: 'swirl', land: 'mound', tall: 3.1, also: 'city' },
   trumpet: { mood: 'glory', cut: 'rays', land: 'clouds', tall: 3.5 },
   sprout: { mood: 'dawn', cut: 'rings', land: 'field', foot: 22, tall: 3.9 },
+  sheath: { mood: 'night', cut: 'rays', land: 'garden', tall: 3.5, also: 'trees flowers stars', wood: ['olive'] },
   rings: { mood: 'dawn', cut: 'rings', land: 'garden', tall: 3.4, also: 'trees flowers' },
   apple: { mood: 'dusk', cut: 'swirl', land: 'garden', tall: 3.4, also: 'trees flowers' },
   scales: { mood: 'day', cut: 'air', land: 'hills', foot: 42, tall: 3.5, also: 'city' },
@@ -322,7 +323,7 @@ function eye(x, y, r) { return { a: x - r, b: x + r, eye: [x, y, r], d: `M${x - 
 /* ---------- the window ---------- */
 
 // What else the homily speaks of, for the side lights: the things its text names most often, its headings twice over.
-const kin = [['tomb', 'crosses', 'thorns'], ['gate', 'lily', 'sprout', 'apple'], ['watch', 'crook'], ['manger', 'star'], ['river', 'boat', 'fish', 'fountain'], ['candle', 'flame'], ['helmet', 'shield'], ['book', 'scroll'], ['book', 'tablets'], ['tree', 'vine'], ['door', 'key']];
+const kin = [['tomb', 'crosses', 'thorns'], ['gate', 'lily', 'sprout', 'apple'], ['watch', 'crook'], ['manger', 'star'], ['river', 'boat', 'fish', 'fountain'], ['candle', 'flame'], ['helmet', 'shield', 'sheath'], ['book', 'scroll'], ['book', 'tablets'], ['tree', 'vine'], ['door', 'key']];
 // How often words like these turn up in any homily: only what goes beyond that counts.
 const usual = { crown: 4, chirho: 5, book: 2.5, heart: 2.5, hands: 2, watch: 2, apple: 7, wave: 5, scales: 2, helmet: 3, bush: 3, lines: 4, hourglass: 2, palm: 1.5, home: 1.5, scroll: 2, dove: 1.5, tree: 1.5 };
 function beside(h) {
@@ -380,7 +381,7 @@ export function scene(h) {
   const spots = (n, from, to, gap = 190) => { const out = []; for (let k = 0; out.length < n && k < 90; k++) { const x = 20 + throws() * (W - 40), y = from + throws() * (to - from); if (Math.abs(x - 450) > gap && out.every(([a]) => Math.abs(a - x) > 46)) out.push([x, y]); } return out.sort((p, q) => p[1] - q[1]); };
   const within = (n, from, to, gap) => spots(60, from, to, gap).filter(([x]) => lights.some((l) => !l.eye && x > l.a + 42 && x < l.b - 42)).slice(0, n); // whole, clear of the stone
   const grove = (kinds, n, line, k) => { for (const [x, dy] of spots(n, 0, 16)) b.raw(move(made(b, trees[kinds[Math.floor(throws() * kinds.length)]](c)), x, line(x) + 12 + dy, k * (0.85 + throws() * 0.35))); };
-  const wood = season === 'christmas' || season === 'advent' ? ['pine', 'cypress', 'bare'] : set.land === 'mound' ? ['bare', 'olive'] : ['cypress', 'olive', 'olive'];
+  const wood = set.wood || (season === 'christmas' || season === 'advent' ? ['pine', 'cypress', 'bare'] : set.land === 'mound' ? ['bare', 'olive'] : ['cypress', 'olive', 'olive']);
 
   if (set.land === 'river') {
     ground(b, near, run(green), throws, { rows: 2, foot: (x) => near(x) + 44 });

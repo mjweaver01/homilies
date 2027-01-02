@@ -2,6 +2,9 @@
   "title": "Homilies",
   "url": "https://mjweaver01.github.io/homilies/",
   "source": { "repo": "mjweaver01/digi-twin", "branch": "master", "folder": "Homilies" },
+  "icons": {
+    "2027-01-01-slow-to-anger": "sheath"
+  },
   "companions": {
     "2026-12-28-where-every-line-crosses": {
       "url": "https://mjweaver01.github.io/where-every-line-crosses/",

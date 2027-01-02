@@ -442,7 +442,27 @@ export const pictures = {
       ['n0~4', 'M-20,36L12,14M20,36L-12,14'], ['y1', 'M-22,18L-26,8L-14,12L-8,4L0,11L8,4L14,12L26,8L22,18Z'], ['y0', 'M-9,14L-13,1L-4,6L0,-8L4,6L13,1L9,14Z'], ['n1', 'M-24,17L24,17L18,29L-18,29Z'], ['|', 'M-21,23H21'],
     ],
   },
+  sheath: { // a sword put away, with an olive branch laid across it: "Put up thy sword into the sheath"
+    is: 'sheath sheathed', like: 'sword anger angry wrath patience longsuffering peace', from: [0, 0], behind: 'r',
+    pieces: sheathed(),
+  },
 };
+function sheathed() {
+  const leant = (deg) => { // things drawn upright, then leaned over
+    const [sin, cos] = [Math.sin((deg * Math.PI) / 180), Math.cos((deg * Math.PI) / 180)], lean = (x, y) => [x * cos - y * sin, x * sin + y * cos].map((v) => Number(n1(v)));
+    return { lean, turned: (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => lean(+x, +y).join()), ball: (x, y, r) => disc(...lean(x, y), r), leaf: (x, y, a, long, wide) => petal(...lean(x, y), long, wide, a + deg) };
+  };
+  const { turned, ball } = leant(40), branch = leant(-50);
+  const leaves = [[26, 21], [-6, 21], [-23, 20]].flatMap(([y, long], i) => [-1, 1].map((k) => [k > 0 ? 'g1' : 'g0', branch.leaf(0, y + k * 2, k * 50, long + (i === 1 ? 3 : 0), 7)]));
+  return [
+    ['n0~3', branch.turned('M0,46C2,20 -2,0 0,-32')], ...leaves, ['g0', branch.leaf(0, -27, 0, 20, 6.5)], ['v1', branch.ball(-13, 12, 4)], ['v1', branch.ball(13, 9, 4)],
+    ['b1', turned('M-7.5,-12L7.5,-12L6.5,38L-6.5,38Z')], ['b2', turned('M0,-12L7.5,-12L6.5,38L0,38Z')],
+    ['y1', turned('M-8.8,-13L8.8,-13L8.4,-5L-8.4,-5Z')],
+    ['y1', turned('M-7.6,31L7.6,31L7,39C6,45 3,48 0,48C-3,48 -6,45 -7,39Z')],
+    ['n0', turned('M-3.8,-36L3.8,-36L3.8,-19L-3.8,-19Z')], ['|', turned('M-3.8,-31L3.8,-28M-3.8,-26L3.8,-23')],
+    ['y0', turned('M-23,-15C-24,-19 -22,-22 -18,-21.5C-10,-20.5 10,-20.5 18,-21.5C22,-22 24,-19 23,-15C22,-11 18,-12 17,-14.5C10,-13 -10,-13 -17,-14.5C-18,-12 -22,-11 -23,-15Z')], ['y1', ball(0, -41, 6)], ['r1', ball(0, -41, 2.2)],
+  ];
+}
 function spectrum() { // a wave of light, cut into its colors
   const y = (x) => n1(-20 * Math.sin((x / 25) * Math.PI)), tones = ['r1', 'o1', 'y1', 'g1', 'b0', 'b1', 'v1'], wide = 98 / tones.length;
   const run = (a, b) => `M${Array.from({ length: 9 }, (_, i) => a + ((b - a) * i) / 8).map((x) => `${n1(x)},${y(x)}`).join('L')}`;
