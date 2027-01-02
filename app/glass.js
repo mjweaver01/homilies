@@ -18,7 +18,7 @@ export function mix(a, b, e) {
   const [x, y] = [a, b].map((c) => parseInt(c.slice(1), 16));
   return `#${[16, 8, 0].map((k) => Math.round(((x >> k) & 255) * (1 - e) + ((y >> k) & 255) * e).toString(16).padStart(2, '0')).join('')}`;
 }
-const sheet = (code, season) => (code[0] === 's' ? [...[...glass[season]].reverse(), mix(glass[season][0], LEAD, 0.45)] : sheets[code[0]])[code[1]];
+export const sheet = (code, season) => (code[0] === 's' ? [...[...glass[season]].reverse(), mix(glass[season][0], LEAD, 0.45)] : sheets[code[0]])[code[1]];
 
 // What lies behind the picture: pieces cut along rays from one point, each from a slightly different part
 // of the sheet. There are four ways to cut it, for when two homilies have the same picture.

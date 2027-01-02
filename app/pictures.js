@@ -7,10 +7,10 @@
 import { CUTS } from './glass.js';
 
 const n1 = (n) => String(Math.round(n * 10) / 10);
-const disc = (x, y, r) => `M${n1(x - r)},${y}A${r} ${r} 0 1 1 ${n1(x + r)},${y}A${r} ${r} 0 1 1 ${n1(x - r)},${y}Z`;
+export const disc = (x, y, r) => `M${n1(x - r)},${y}A${r} ${r} 0 1 1 ${n1(x + r)},${y}A${r} ${r} 0 1 1 ${n1(x - r)},${y}Z`;
 const oval = (x, y, a, b) => `M${n1(x - a)},${y}A${a} ${b} 0 1 1 ${n1(x + a)},${y}A${a} ${b} 0 1 1 ${n1(x - a)},${y}Z`;
 const round = (x, y, r, deg) => { const a = (deg * Math.PI) / 180; return `${n1(x + r * Math.sin(a))},${n1(y - r * Math.cos(a))}`; };
-const star = (tips, x, y, out, dip, turn = 0) => `M${Array.from({ length: tips * 2 }, (_, i) => round(x, y, i % 2 ? dip : out, turn + (i * 180) / tips)).join('L')}Z`;
+export const star = (tips, x, y, out, dip, turn = 0) => `M${Array.from({ length: tips * 2 }, (_, i) => round(x, y, i % 2 ? dip : out, turn + (i * 180) / tips)).join('L')}Z`;
 // Both halves of something even, from its right half drawn from top to bottom with M, L, C and Q.
 function even(half) {
   const steps = [...half.matchAll(/([MLCQ])([^MLCQ]+)/g)].map(([, c, p]) => [c, p.trim().split(/\s+/).map((q) => q.split(',').map(Number))]);
@@ -450,11 +450,11 @@ function spectrum() { // a wave of light, cut into its colors
   return [['w0~10', cuts.map((a, i) => run(a, a + wide).slice(i ? 1 : 0)).join('L')], ...cuts.map((a, i) => [`${tones[i]}~10.`, run(a + 0.9, a + wide - 0.9)])];
 }
 function at(r, deg) { return round(0, 0, r, deg).split(',').map(Number); }
-function petal(x, y, long, wide, a) {
+export function petal(x, y, long, wide, a) {
   const [s, c] = [Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)], at = (u, v) => `${n1(x + u * c + v * s)},${n1(y + u * s - v * c)}`;
   return `M${at(0, 0)}C${at(-wide * 1.2, long * 0.35)} ${at(-wide, long * 0.75)} ${at(0, long)}C${at(wide, long * 0.75)} ${at(wide * 1.2, long * 0.35)} ${at(0, 0)}Z`;
 }
-function cloud(x, y, r) { // a round shape with a leafy edge
+export function cloud(x, y, r) { // a round shape with a leafy edge
   const n = 7, spots = Array.from({ length: n + 1 }, (_, i) => round(x, y, r * 0.86, (i * 360) / n));
   return `M${spots[0]}${spots.slice(1).map((p) => `A${n1(r * 0.42)} ${n1(r * 0.42)} 0 0 1 ${p}`).join('')}Z`;
 }
@@ -466,6 +466,12 @@ function cloud(x, y, r) { // a round shape with a leafy edge
 const words = Object.entries(pictures).map(([name, { is, like }]) => [name, ...[is, like].map((list) => new RegExp(`\\b(?:${list.split(' ').join('|')})\\b`, 'gi'))]);
 const count = (text, word) => (text.match(word) || []).length;
 const often = (text, word, size) => Math.min(3, (1000 * count(text, word)) / size); // times in a thousand words
+
+// How often a homily's text names the thing in each picture, in a thousand words; a heading counts as three.
+export function spoken({ body = '' }) {
+  const text = body.replace(/\n---\n[\s\S]*$/, ''), heads = (text.match(/^#+ .*$/gm) || []).join('\n'), size = Math.max(300, text.split(/\s+/).length);
+  return Object.fromEntries(words.map(([name, is, like]) => [name, (1000 * (count(text, is) + 2 * count(heads, is) + 0.15 * count(text, like))) / size]));
+}
 
 function wanted({ main = '', sub = '', body = '' }) {
   const text = body.replace(/\n---\n[\s\S]*$/, ''), heads = (text.match(/^#+ .*$/gm) || []).join('\n'), size = Math.max(300, text.split(/\s+/).length);

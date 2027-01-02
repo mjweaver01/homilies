@@ -161,6 +161,11 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
 .brief{--line:2.1rem;--down:.5rem;font-size:1.5rem}
 .short{--line:2rem;--down:.53rem;font-size:1.375rem}
 @media (forced-colors:active){.first::first-letter{float:none;color:inherit;font:inherit;margin:0;padding:0;background:none}}
+/* the window in the middle of a homily, app/scene.js */
+.scene{max-width:none;margin:2.75rem -.5rem 3rem;width:auto}
+.scene svg{display:block;width:100%;height:auto}
+.stone{fill:#17102a;stroke:#17102a;stroke-width:13;stroke-linejoin:round}
+.day{mix-blend-mode:soft-light}
 .page .more{margin-top:1rem;margin-bottom:0}
 .more a{display:block;border:1px solid var(--c);border-radius:.5rem;padding:.8rem 1.1rem;color:var(--c);font:500 1.125rem/1.35 var(--small);text-decoration:none;text-align:center}
 .more a:hover{background:var(--tint)}
@@ -199,6 +204,7 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .own{position:absolute;left:0;top:50%;transform:translateY(-50%)}
   .own .glass-icon{width:11rem;height:11rem;margin:0}
   article{padding-top:3rem}
+  .scene{margin:3.5rem -1rem 3.75rem}
   .first{--u:.0678rem}
   .brief{--line:2.4rem;--down:.54rem;font-size:1.75rem}
   .short{--line:2.2rem;--down:.53rem;font-size:1.5rem}
@@ -208,6 +214,7 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .steps .next .glass-icon{grid-column:2;grid-row:1/3}
 }
 @media (min-width:64rem){
+  .scene{margin-inline:-5rem}
   .list section{display:grid;grid-template-columns:15rem minmax(0,1fr);column-gap:3rem;padding-top:4rem}
   .list header{border-bottom:0;border-top:2px solid var(--c);padding-top:.9rem}
   .list ol{display:grid;grid-template-columns:1fr 1fr;column-gap:3rem;border-top:2px solid var(--line)}
@@ -220,4 +227,4 @@ article pre,article table{display:block;max-width:100%;overflow-x:auto}
   .own .glass-icon{width:14rem;height:14rem}
 }
 @media (prefers-reduced-motion:reduce){.bar{animation:none;display:none}.rose,.rose *,.window i,.window ::before,.window ::after{animation:none!important}.rose *,.label{transition:none}}
-@media print{.rose *,.window i{animation:none!important}.blown,.own{display:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}.first::first-letter{color:inherit;font:400 3.1em/.8 var(--head);margin:.06em .08em 0 0;padding:0;background:none}}
+@media print{.rose *,.window i{animation:none!important}.blown,.own,.scene{display:none}.top,.hero{background:none;color:#000}.back,.steps,.bar,.more{display:none}body{font-size:12pt}.first::first-letter{color:inherit;font:400 3.1em/.8 var(--head);margin:.06em .08em 0 0;padding:0;background:none}}

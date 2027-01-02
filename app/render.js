@@ -3,6 +3,7 @@
 import { illuminate } from './initial.js';
 import { Marked } from './marked.js';
 import { dress } from './pictures.js';
+import { scene } from './scene.js';
 import { season, names } from './season.js';
 import { icon, roseWindow } from './window.js';
 
@@ -93,9 +94,17 @@ export function pages(homilies, { site, link, home }) {
     const plain = body.find((t) => t.type === 'paragraph');
     h.about = (plain ? marked.parser([plain]).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : h.title);
     if (h.about.length > 200) h.about = `${h.about.slice(0, 200).replace(/\s+\S*$/, '')} …`;
-    const opens = body.indexOf(plain); // its first paragraph opens with a decorated letter
-    const main = opens < 0 ? render(body, links) : render(body.slice(0, opens), links) + illuminate(h, render([plain], links)) + render(body.slice(opens + 1), links);
-    return { epigraph, body: main, source };
+    const opens = body.indexOf(plain), rest = opens + 1, turn = middle(body, rest); // its first paragraph opens with a decorated letter
+    const start = opens < 0 ? '' : render(body.slice(0, opens), links) + illuminate(h, render([plain], links));
+    return { epigraph, body: `${start}${render(body.slice(rest, turn), links)}${scene(h)}\n${render(body.slice(turn), links)}`, source };
+  }
+
+  // Where its window stands: before the heading nearest the middle of the homily, or between two paragraphs there.
+  function middle(body, from) {
+    const size = body.map((t) => t.raw.length), whole = size.reduce((a, b) => a + b, 0);
+    let past = 0;
+    const spots = body.map((t, i) => { const at = past / whole; past += size[i]; return [i, Math.abs(at - 0.45) - (t.type === 'heading' ? 0.2 : t.type === 'paragraph' ? 0 : -1)]; });
+    return spots.filter(([i]) => i > from).sort((a, b) => a[1] - b[1])[0]?.[0] ?? body.length;
   }
 
   const heading = (h) => `<span class="t">${esc(h.main)}${h.sub ? `<span class="colon">: </span></span><span class="s">${esc(h.sub)}</span>` : '</span>'}`;
